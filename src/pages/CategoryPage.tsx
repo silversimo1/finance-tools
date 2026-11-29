@@ -8,6 +8,7 @@ import { CATEGORIES, CATEGORY_MAP } from '../data/categories';
 import { SEO_LANDING_PAGES } from '../data/seoLandingPages';
 import { getHeadlineSummaryForPreset } from '../lib/calculators';
 import { Link } from '../lib/router';
+import { CALCULATOR_PATH_BY_ID } from '../lib/sitemap';
 import type { CategorySlug } from '../types/finance';
 
 export function CategoryPage({ slug }: { slug: CategorySlug }) {
@@ -58,7 +59,7 @@ export function CategoryPage({ slug }: { slug: CategorySlug }) {
                 return (
                   <Link
                     key={calc.id}
-                    href={`/calculators/${calc.slug}`}
+                    href={CALCULATOR_PATH_BY_ID[calc.id]}
                     className="group rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-5 hover:border-emerald-600/50 transition-colors flex flex-col justify-between"
                   >
                     <div>

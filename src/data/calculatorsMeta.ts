@@ -8,9 +8,9 @@ export const CALCULATORS: CalculatorMeta[] = [
     shortName: 'Compound Interest',
     category: 'investing',
     tagline: 'Project investment growth across recurring deposits, compounding frequency, and inflation.',
-    metaTitle: 'Compound Interest Calculator – Growth & Inflation | Finance.Tools',
+    metaTitle: 'Compound Interest Calculator | Finance.Tools',
     metaDescription:
-      'Calculate compound interest with monthly contributions, daily/monthly/annual compounding, and inflation-adjusted real returns.',
+      'Calculate compound interest, investment growth and future portfolio value. Free online compound interest calculator.',
     affiliateGroup: 'brokers',
     defaultInputs: {
       principal: 10000,
@@ -37,6 +37,16 @@ export const CALCULATORS: CalculatorMeta[] = [
         answer:
           'Broad U.S. equity indexes have historically averaged roughly 9% to 10% nominal returns over multi-decade horizons, or roughly 6.5% to 7.5% after inflation. Conservative balanced portfolios often model 5% to 7%.',
       },
+      {
+        question: 'What is the Rule of 72 in compound interest?',
+        answer:
+          'The Rule of 72 estimates how many years it takes to double an investment by dividing 72 by your annual rate of return. At an 8% return, your portfolio doubles approximately every 9 years.',
+      },
+      {
+        question: 'Does adding monthly contributions matter more than starting principal?',
+        answer:
+          'Over horizons longer than 10 years, consistent monthly contributions often contribute more to ending wealth than a modest starting lump sum, because every new deposit begins its own compounding curve.',
+      },
     ],
   },
   {
@@ -46,9 +56,9 @@ export const CALCULATORS: CalculatorMeta[] = [
     shortName: 'FIRE Calculator',
     category: 'fire',
     tagline: 'Find your Financial Independence number, Coast FIRE threshold, and target retirement age.',
-    metaTitle: 'FIRE Calculator – Financial Independence & Retire Early | Finance.Tools',
+    metaTitle: 'FIRE Calculator | Finance.Tools',
     metaDescription:
-      'Calculate your exact FIRE number, Lean and Fat FIRE milestones, Coast FIRE target, and years to financial independence.',
+      'Calculate your FIRE number, Coast FIRE milestone, and early retirement timeline using safe withdrawal rates and real returns.',
     affiliateGroup: 'savings',
     defaultInputs: {
       currentAge: 30,
@@ -76,6 +86,16 @@ export const CALCULATORS: CalculatorMeta[] = [
         answer:
           'Retiring at age 35 or 40 requires a 45-to-55 year portfolio horizon rather than 30 years. Many early retirees model a 3.25% to 3.75% safe withdrawal rate or keep flexible discretionary spending buffers.',
       },
+      {
+        question: 'How does savings rate impact years to FIRE?',
+        answer:
+          'Your savings rate has a dual effect: it increases monthly invested capital while reducing the annual expenses your portfolio must fund. Raising your savings rate from 25% to 50% can cut your timeline to financial independence roughly in half.',
+      },
+      {
+        question: 'Can I access retirement accounts before age 59½ for early retirement?',
+        answer:
+          'Yes. Strategies such as Roth conversion ladders, IRS Rule 72(t) Substantially Equal Periodic Payments (SEPP), and withdrawing original Roth IRA contributions allow penalty-free early access when structured properly.',
+      },
     ],
   },
   {
@@ -85,9 +105,9 @@ export const CALCULATORS: CalculatorMeta[] = [
     shortName: 'Retirement',
     category: 'retirement',
     tagline: 'Simulate accumulation with employer matching and inflation-adjusted retirement drawdowns.',
-    metaTitle: 'Retirement Calculator – 401(k), IRA & Drawdown | Finance.Tools',
+    metaTitle: 'Retirement Calculator | Finance.Tools',
     metaDescription:
-      'Forecast your retirement nest egg, employer match impact, and sustainable monthly income through age 90 with inflation modeling.',
+      'Calculate your retirement savings, 401(k) and IRA growth, employer match impact, and inflation-adjusted monthly retirement income.',
     affiliateGroup: 'retirement',
     defaultInputs: {
       currentAge: 35,
@@ -118,6 +138,16 @@ export const CALCULATORS: CalculatorMeta[] = [
         answer:
           'Most planners target 70% to 85% of pre-retirement gross income because payroll taxes, retirement savings deductions, and often mortgage payments disappear in retirement.',
       },
+      {
+        question: 'How does inflation affect my retirement nest egg?',
+        answer:
+          'At 2.5% annual inflation, everyday living expenses nearly double over 28 years. Planning in inflation-adjusted (real) dollars ensures your savings cover actual future groceries, housing, and healthcare.',
+      },
+      {
+        question: 'When should I factor Social Security into my retirement calculation?',
+        answer:
+          'Subtract expected annual Social Security or pension benefits from your desired annual spending to find the net portfolio gap your 401(k), IRA, and brokerage accounts need to fund.',
+      },
     ],
   },
   {
@@ -127,7 +157,7 @@ export const CALCULATORS: CalculatorMeta[] = [
     shortName: 'Mortgage',
     category: 'mortgages',
     tagline: 'Compute full monthly PITI payments, PMI, and interest saved from extra principal.',
-    metaTitle: 'Mortgage Calculator – PITI, PMI & Extra Payments | Finance.Tools',
+    metaTitle: 'Mortgage Calculator | Finance.Tools',
     metaDescription:
       'Calculate monthly mortgage payments including principal, interest, property taxes, insurance, PMI, and extra principal payment savings.',
     affiliateGroup: 'mortgages',
@@ -158,6 +188,16 @@ export const CALCULATORS: CalculatorMeta[] = [
         answer:
           'PITI stands for Principal, Interest, Taxes (property tax), and Insurance (homeowners hazard insurance). Lenders evaluate total PITI plus HOA dues when calculating debt-to-income underwriting limits.',
       },
+      {
+        question: 'Should I choose a 15-year or 30-year fixed mortgage?',
+        answer:
+          'A 15-year mortgage carries a lower interest rate and cuts lifetime interest dramatically, while a 30-year mortgage keeps mandatory monthly obligations lower and preserves cash flow flexibility.',
+      },
+      {
+        question: 'How much down payment do I need to buy a home?',
+        answer:
+          'While 20% down avoids PMI and lowers monthly payments, many conventional loans allow 3%–5% down and FHA loans allow 3.5% down for qualified buyers.',
+      },
     ],
   },
   {
@@ -167,9 +207,9 @@ export const CALCULATORS: CalculatorMeta[] = [
     shortName: 'Loan',
     category: 'loans',
     tagline: 'Analyze monthly payments, origination fees, and payoff timelines for personal and auto loans.',
-    metaTitle: 'Loan Calculator – Monthly Payment & Amortization | Finance.Tools',
+    metaTitle: 'Loan Calculator | Finance.Tools',
     metaDescription:
-      'Calculate fixed-rate loan monthly payments, total interest, origination fee costs, and early payoff savings with an amortization schedule.',
+      'Calculate monthly loan payments, total interest costs, APR impact, and early payoff savings with an instant amortization schedule.',
     affiliateGroup: 'savings',
     defaultInputs: {
       loanAmount: 25000,
@@ -195,18 +235,28 @@ export const CALCULATORS: CalculatorMeta[] = [
         answer:
           'A shorter term lowers total interest dramatically and often qualifies for a lower interest rate, but increases the required monthly cash commitment. Verify the higher monthly payment leaves room for an emergency fund.',
       },
+      {
+        question: 'How do origination fees affect my net loan proceeds?',
+        answer:
+          'If a $25,000 loan charges a 3% origination fee ($750), lenders either deduct $750 from your disbursement—leaving $24,250 in cash—or add it to your financed balance while charging interest on the full amount.',
+      },
+      {
+        question: 'How much interest does an extra $100 per month save on a 5-year loan?',
+        answer:
+          'On a $25,000 loan at 7.9% over 60 months, adding $100/month toward principal cuts roughly 11 months off the schedule and saves more than $1,000 in interest charges.',
+      },
     ],
   },
   {
     id: 'roi',
     slug: 'roi',
-    name: 'ROI Calculator',
-    shortName: 'ROI',
+    name: 'Investment Growth & ROI Calculator',
+    shortName: 'Investment Growth',
     category: 'business',
-    tagline: 'Evaluate total return, annualized CAGR, cash-on-cash yield, and after-tax investment profit.',
-    metaTitle: 'ROI Calculator – Total Return, CAGR & After-Tax Yield | Finance.Tools',
+    tagline: 'Evaluate investment growth, annualized CAGR, cash-on-cash yield, and after-tax net return.',
+    metaTitle: 'Investment Growth & ROI Calculator | Finance.Tools',
     metaDescription:
-      'Calculate investment ROI, annualized CAGR, cash-on-cash yield, and after-tax net profit for real estate, stocks, and business projects.',
+      'Calculate investment growth, annualized CAGR, total ROI, cash-on-cash yield, and after-tax portfolio returns online for free.',
     affiliateGroup: 'brokers',
     defaultInputs: {
       initialInvestment: 50000,
@@ -232,6 +282,16 @@ export const CALCULATORS: CalculatorMeta[] = [
         question: 'How does Cash-on-Cash Yield differ from Total ROI?',
         answer:
           'Cash-on-Cash Yield measures only the annual recurring cash flow divided by total capital invested, whereas Total ROI combines recurring cash flow plus appreciation or exit proceeds.',
+      },
+      {
+        question: 'How do taxes change investment growth and ROI?',
+        answer:
+          'Short-term capital gains and ordinary dividends are typically taxed at higher marginal income rates, whereas long-term capital gains held over 12 months qualify for lower preferential rates.',
+      },
+      {
+        question: 'What is a good annualized investment growth benchmark?',
+        answer:
+          'Passive equity index portfolios historically target 7% to 10% nominal CAGR over multi-decade periods, while active real estate or business capital projects typically target 12%+ to compensate for lower liquidity.',
       },
     ],
   },

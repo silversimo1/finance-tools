@@ -278,7 +278,7 @@ export const BLOG_ARTICLES: BlogArticle[] = [
       {
         heading: 'Measure After-Tax Net ROI',
         paragraphs: [
-          'Ordinary income taxes on short-term gains or high-yield savings interest can reduce gross returns by 22% to 37%, whereas long-term capital gains and real estate depreciation shelter much more of your return. Use our ROI Calculator to test both pre-tax and after-tax annualized CAGR before committing funds.',
+          'Ordinary income taxes on short-term gains or high-yield savings interest can reduce gross returns by 22% to 37%, whereas long-term capital gains and real estate depreciation shelter much more of your return. Use our Investment Growth & ROI Calculator to test both pre-tax and after-tax annualized CAGR before committing funds.',
         ],
       },
     ],
@@ -287,6 +287,239 @@ export const BLOG_ARTICLES: BlogArticle[] = [
         question: 'What is considered a good annual ROI?',
         answer:
           'For passive diversified stock investing, beating inflation by 5%–7% (roughly 7.5%–9.5% nominal CAGR) is strong. For active real estate or business capital expenditures, operators generally target 12%–20%+ annualized ROI to compensate for illiquidity and execution risk.',
+      },
+    ],
+  },
+  {
+    slug: 'how-to-calculate-compound-interest',
+    title: 'How to Calculate Compound Interest: Formula & Examples',
+    category: 'investing',
+    publishedAt: 'November 2026',
+    readTime: '7 min read',
+    authorName: 'Claire Halvorsen, CFA',
+    authorRole: 'Senior Portfolio Strategist',
+    metaTitle: 'How to Calculate Compound Interest | Finance.Tools',
+    metaDescription:
+      'Step-by-step guide on how to calculate compound interest using the standard formula, monthly contributions, and compounding frequency tables.',
+    excerpt:
+      'Master the compound interest equation with step-by-step worked examples for lump sums, monthly deposits, and daily vs. annual compounding.',
+    imageUrl: '/src/assets/images/article_compound_wealth_1795619729779.jpg',
+    imageAlt: 'Sunlit glass financial tower illustrating compounding growth trajectories',
+    relatedCalculatorId: 'compound-interest',
+    keyTakeaways: [
+      'The core lump-sum formula is A = P(1 + r/n)^(nt), where n is the number of compounding periods per year.',
+      'Adding recurring monthly contributions uses the future value of a series formula alongside your initial principal.',
+      'Compounding frequency boosts APY noticeably at higher rates, while time horizon drives exponential acceleration.',
+    ],
+    sections: [
+      {
+        heading: 'The Step-by-Step Compound Interest Formula',
+        paragraphs: [
+          'To calculate compound interest on an initial deposit without ongoing additions, use A = P(1 + r/n)^(nt). P is your starting principal, r is the annual interest rate written as a decimal (0.08 for 8%), n is the compounding frequency per year (12 for monthly, 365 for daily), and t is the time in years.',
+          'For example, investing $10,000 at 8% annual interest compounded monthly for 10 years gives A = 10,000 × (1 + 0.08/12)^(12×10) = 10,000 × (1.006667)^120 = $22,196.40. Subtracting your $10,000 principal reveals $12,196.40 in pure compound interest.',
+        ],
+        table: {
+          headers: ['Compounding Cadence ($10k at 8% for 10 Yrs)', 'Periods / Year (n)', 'Effective APY', 'Ending Balance'],
+          rows: [
+            ['Annual Compounding', '1', '8.00%', '$21,589'],
+            ['Quarterly Compounding', '4', '8.24%', '$22,080'],
+            ['Monthly Compounding', '12', '8.30%', '$22,196'],
+            ['Daily Compounding', '365', '8.33%', '$22,253'],
+          ],
+        },
+      },
+      {
+        heading: 'Adding Monthly Contributions to Your Calculation',
+        paragraphs: [
+          'Most wealth builders invest monthly from every paycheck rather than dropping in a single lump sum. To include regular contributions (PMT), add PMT × [((1 + r/n)^(nt) − 1) / (r/n)] to your lump-sum result. Using our online Compound Interest Calculator automates this dual calculation instantly and lets you adjust for annual inflation.',
+        ],
+      },
+    ],
+    faqs: [
+      {
+        question: 'How do you calculate compound interest manually in Excel or Google Sheets?',
+        answer:
+          'Use the built-in Future Value function: =FV(rate/12, years*12, -monthly_contribution, -starting_principal). That single spreadsheet formula mirrors monthly compounding with recurring deposits.',
+      },
+      {
+        question: 'Why does daily compounding earn slightly more than annual compounding?',
+        answer:
+          'Because interest earned on day one immediately earns interest on day two instead of waiting until year-end. Over 20 to 30 years, monthly or daily compounding creates a measurable edge over annual interest credits.',
+      },
+    ],
+  },
+  {
+    slug: 'fire-number-explained',
+    title: 'FIRE Number Explained: How Much You Need to Retire Early',
+    category: 'fire',
+    publishedAt: 'November 2026',
+    readTime: '7 min read',
+    authorName: 'David Mercer, CFP',
+    authorRole: 'Financial Independence Editor',
+    metaTitle: 'FIRE Number Explained | Finance.Tools',
+    metaDescription:
+      'Learn how to calculate your FIRE number using the 25x rule, safe withdrawal rates, and Lean, Coast, and Fat FIRE benchmarks.',
+    excerpt:
+      'Turn your monthly living budget into a concrete portfolio target—and see how adjusting your withdrawal rate protects a 50-year early retirement.',
+    imageUrl: '/src/assets/images/article_fire_independence_1795619729457.jpg',
+    imageAlt: 'Minimalist Nordic timber cabin by a calm lake symbolizing financial independence',
+    relatedCalculatorId: 'fire',
+    keyTakeaways: [
+      'Your baseline FIRE Number equals Annual Expenses × 25 (assuming a 4.0% Safe Withdrawal Rate).',
+      'Cutting $500 per month from permanent living expenses shrinks your required FIRE portfolio by $150,000.',
+      'Longer 45-to-55 year early retirements often model a 3.5% withdrawal rate (~28.6× expenses) for extra margin.',
+    ],
+    sections: [
+      {
+        heading: 'How to Calculate Your Exact FIRE Number',
+        paragraphs: [
+          'Your FIRE Number is the invested portfolio balance required for passive returns to fund your lifestyle indefinitely without earned wages. Calculate it in one step: divide your expected annual retirement spending by your Safe Withdrawal Rate (SWR).',
+          'At the standard 4% Rule, 1 ÷ 0.04 equals 25. Therefore, $60,000 in annual expenses requires a $1,500,000 portfolio. Because housing, taxes, and childcare often change after leaving full-time work, base your FIRE Number on realistic post-work annual spending rather than your current gross paycheck.',
+        ],
+        table: {
+          headers: ['Annual Spending Budget', 'Standard FIRE (4.0% / 25×)', 'Conservative FIRE (3.5% / 28.6×)', 'Aggressive (4.5% / 22.2×)'],
+          rows: [
+            ['$40,000 / year', '$1,000,000', '$1,142,857', '$888,889'],
+            ['$55,000 / year', '$1,375,000', '$1,571,429', '$1,222,222'],
+            ['$75,000 / year', '$1,875,000', '$2,142,857', '$1,666,667'],
+            ['$100,000 / year', '$2,500,000', '$2,857,143', '$2,222,222'],
+          ],
+        },
+      },
+      {
+        heading: 'Adjusting Your FIRE Number for Coast FIRE and Part-Time Income',
+        paragraphs: [
+          'Many people discover that reaching full 25× FIRE feels distant in their late 20s, yet Coast FIRE is surprisingly close. Even earning $20,000 per year in low-stress consulting or passion work cuts the annual portfolio draw on a $60,000 budget down to $40,000—shrinking your needed capital by $500,000 immediately.',
+        ],
+      },
+    ],
+    faqs: [
+      {
+        question: 'Does my FIRE Number need to grow with inflation?',
+        answer:
+          'Yes. If you calculate your FIRE Number in today’s dollars using a real (inflation-adjusted) return inside our FIRE Calculator, the projected timeline already keeps pace with future inflation automatically.',
+      },
+      {
+        question: 'Should I include Social Security in my FIRE Number?',
+        answer:
+          'Early retirees leaving work at age 35 or 40 typically treat future Social Security at age 67 as an extra safety cushion rather than relying on it for early retirement cash flow.',
+      },
+    ],
+  },
+  {
+    slug: 'retirement-planning-guide',
+    title: 'Retirement Planning Guide: 401(k), IRA & Drawdown Strategy',
+    category: 'retirement',
+    publishedAt: 'November 2026',
+    readTime: '8 min read',
+    authorName: 'Claire Halvorsen, CFA',
+    authorRole: 'Senior Portfolio Strategist',
+    metaTitle: 'Retirement Planning Guide | Finance.Tools',
+    metaDescription:
+      'Complete retirement planning guide covering savings benchmarks by age, 401(k) employer matching, Roth vs Traditional IRAs, and safe drawdown strategy.',
+    excerpt:
+      'A practical roadmap from your first employer 401(k) match through Roth optimization and inflation-proof retirement withdrawals.',
+    imageUrl: '/src/assets/images/hero_finance_editorial_1795619728955.jpg',
+    imageAlt: 'Bright financial desk overlooking city skyline with retirement charts',
+    relatedCalculatorId: 'retirement',
+    keyTakeaways: [
+      'Always capture 100% of your employer 401(k) match before directing surplus savings to taxable brokerage accounts.',
+      'Tax diversification across Traditional pre-tax, Roth tax-free, and taxable accounts creates flexibility in retirement.',
+      'Modeling post-retirement returns separately from accumulation returns protects against early bear-market shocks.',
+    ],
+    sections: [
+      {
+        heading: 'The Optimal Order of Retirement Contributions',
+        paragraphs: [
+          'Building retirement wealth efficiently starts with tax-advantaged account sequencing. Step one is contributing enough to your workplace 401(k) or 403(b) to earn every dollar of employer match—an instant 50% to 100% return. Step two is funding a Health Savings Account (HSA) if eligible and a Roth or Traditional IRA.',
+          'Step three is returning to maximize your remaining workplace 401(k) limit before investing excess cash into a low-turnover index ETF taxable brokerage account. Following this order minimizes lifetime income and dividend taxes so more capital stays invested.',
+        ],
+        table: {
+          headers: ['Milestone Age', 'Common Savings Benchmark', 'Target Savings Rate (Incl. Match)', 'Primary Focus'],
+          rows: [
+            ['Age 30', '1× Annual Salary', '12% – 15%', 'Capture full 401(k) match + Roth IRA'],
+            ['Age 40', '3× Annual Salary', '15% – 18%', 'Keep fees low + automate annual escalations'],
+            ['Age 50', '6× Annual Salary', '18% – 22%', 'Add IRS age-50+ catch-up contributions'],
+            ['Age 65', '10× Annual Salary', 'Drawdown Phase', 'Sequence-risk buffer + Social Security timing'],
+          ],
+        },
+      },
+      {
+        heading: 'Transitioning Into Sustainable Retirement Drawdowns',
+        paragraphs: [
+          'Five years before your target retirement date, review asset allocation and build a 12-to-24 month reserve of cash and short-term Treasuries. Having safe liquidity prevents forced stock sales during downturns and supports steady monthly income through age 90+.',
+        ],
+      },
+    ],
+    faqs: [
+      {
+        question: 'Is Traditional 401(k) or Roth better for retirement?',
+        answer:
+          'If your current marginal tax bracket is higher than your expected retirement bracket, Traditional pre-tax contributions usually save more tax. If you are early in your career in a lower tax bracket, Roth contributions lock in tax-free growth forever.',
+      },
+      {
+        question: 'How often should I revisit my retirement calculator assumptions?',
+        answer:
+          'Recalculate once a year when updating your net worth, after any major compensation change, and 3 to 5 years prior to retirement to stress-test healthcare and Social Security timing.',
+      },
+    ],
+  },
+  {
+    slug: '10-investing-mistakes-beginners-make',
+    title: '10 Investing Mistakes Beginners Make (And How to Avoid Them)',
+    category: 'investing',
+    publishedAt: 'November 2026',
+    readTime: '8 min read',
+    authorName: 'Marcus Vance',
+    authorRole: 'Real Estate & Capital Markets Analyst',
+    metaTitle: '10 Investing Mistakes Beginners Make | Finance.Tools',
+    metaDescription:
+      'Avoid the 10 most expensive beginner investing mistakes—from paying high fund fees and timing the market to ignoring inflation and diversification.',
+    excerpt:
+      'Most beginner losses do not come from market crashes—they come from avoidable behavioral errors, fee drag, and panic selling.',
+    imageUrl: '/src/assets/images/article_mortgage_housing_1795619730306.jpg',
+    imageAlt: 'Contemporary financial district buildings along a tree-lined avenue',
+    relatedCalculatorId: 'roi',
+    keyTakeaways: [
+      'Waiting for the "perfect dip" to invest typically underperforms steady dollar-cost averaging.',
+      'Paying 1.0%+ in fund expense ratios or advisory fees erodes tens of thousands in long-term compounding.',
+      'Investing emergency cash you need within 24 months in volatile equities forces bad timing.',
+    ],
+    sections: [
+      {
+        heading: 'The Behavioral Traps That Cost Beginners the Most',
+        paragraphs: [
+          '1. Waiting on the sidelines for a market crash: Time in the market consistently beats timing the market because missing just the 10 best recovery days in a decade cuts long-term annualized returns sharply. 2. Panic selling during 15%–20% corrections: Volatility is the price of admission for equity returns; selling after drops locks in temporary paper losses.',
+          '3. Ignoring fund expense ratios: Choosing a 1.10% active mutual fund over a 0.03% broad index ETF quietly drains huge compound growth. 4. Over-concentrating in a single stock or hype sector: Diversified total-market funds eliminate single-company blowup risk. 5. Investing short-term emergency funds: Keep money needed inside 2–3 years in high-yield savings or T-bills.',
+        ],
+        table: {
+          headers: ['Mistake', 'Typical Annual Drag', 'Simple Fix'],
+          rows: [
+            ['1.0% Excess Fee Drag', '−1.0% / year', 'Use low-cost 0.03%–0.10% index ETFs'],
+            ['Missing Top Market Days', '−2.5% to −4.0% / year', 'Automate monthly dollar-cost averaging'],
+            ['Holding Uninvested Cash Long-Term', '−2.5% to −5.0% real', 'Invest surplus beyond 6-mo emergency fund'],
+            ['Frequent Short-Term Trading', 'Higher taxes + spreads', 'Hold long-term (>12 mos) in tax-advantaged accounts'],
+          ],
+        },
+      },
+      {
+        heading: 'The Structural & Tax Mistakes to Fix Early',
+        paragraphs: [
+          '6. Leaving free employer 401(k) match money unclaimed. 7. Forgetting to turn on automatic dividend reinvestment (DRIP). 8. Triggering short-term capital gains taxes by over-trading instead of holding over 12 months. 9. Failing to account for inflation when planning retirement income. 10. Measuring performance without comparing annualized CAGR against a simple index benchmark.',
+          'Fixing even two or three of these habits immediately boosts net investment growth far more reliably than hunting for hot stock tips. Model your fee-free long-term trajectory with our Compound Interest and Investment Growth calculators.',
+        ],
+      },
+    ],
+    faqs: [
+      {
+        question: 'How much money do I need to start investing properly?',
+        answer:
+          'Most major brokerages offer $0 commissions and fractional shares, allowing you to start building a diversified index portfolio with as little as $25 to $100 per month.',
+      },
+      {
+        question: 'Should I pay off high-interest debt before investing?',
+        answer:
+          'First capture any 100% employer 401(k) match, then pay off credit cards or loans charging 8%+ APR before investing aggressively in taxable brokerage accounts.',
       },
     ],
   },

@@ -10,6 +10,7 @@ import { SEO_LANDING_PAGES } from '../data/seoLandingPages';
 import { getHeadlineSummaryForPreset } from '../lib/calculators';
 import { Link, useRouter } from '../lib/router';
 import { HOME_FAQS } from '../lib/seo';
+import { CALCULATOR_PATH_BY_ID } from '../lib/sitemap';
 import type { AffiliateGroupKey } from '../types/finance';
 
 const FEATURED_SEO_SLUGS = [
@@ -39,7 +40,7 @@ export function HomePage() {
     ).map((c) => ({
       title: c.name,
       subtitle: 'Core Calculator',
-      href: `/calculators/${c.slug}`,
+      href: CALCULATOR_PATH_BY_ID[c.id],
     }));
 
     const seoHits = SEO_LANDING_PAGES.filter(
@@ -151,7 +152,7 @@ export function HomePage() {
 
               <div className="flex flex-wrap items-center gap-3 pt-1">
                 <Link
-                  href="/calculators/compound-interest"
+                  href="/compound-interest-calculator"
                   className="inline-flex items-center gap-2 rounded-lg bg-slate-900 dark:bg-emerald-600 px-5 py-3 text-sm font-semibold text-white hover:bg-slate-800 dark:hover:bg-emerald-500 transition-colors whitespace-nowrap"
                 >
                   <span>Open Compound Calculator</span>
@@ -252,7 +253,7 @@ export function HomePage() {
             return (
               <Link
                 key={calc.id}
-                href={`/calculators/${calc.slug}`}
+                href={CALCULATOR_PATH_BY_ID[calc.id]}
                 className="group rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-6 hover:border-emerald-600/50 dark:hover:border-emerald-500/50 transition-colors flex flex-col justify-between"
               >
                 <div>
@@ -430,7 +431,7 @@ export function HomePage() {
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-          {BLOG_ARTICLES.map((art) => (
+          {[...BLOG_ARTICLES.slice(5), ...BLOG_ARTICLES.slice(0, 2)].map((art) => (
             <Link
               key={art.slug}
               href={`/blog/${art.slug}`}
@@ -485,14 +486,14 @@ export function HomePage() {
           </div>
           <div className="flex flex-wrap items-center gap-3 shrink-0">
             <Link
-              href="/calculators/fire"
+              href="/fire-calculator"
               className="inline-flex items-center gap-2 rounded-lg bg-emerald-600 px-5 py-3 text-sm font-semibold text-white hover:bg-emerald-500 transition-colors whitespace-nowrap"
             >
               <span>Calculate FIRE Age</span>
               <ArrowRight className="w-4 h-4" aria-hidden="true" />
             </Link>
             <Link
-              href="/calculators/mortgage"
+              href="/mortgage-calculator"
               className="inline-flex items-center gap-2 rounded-lg border border-slate-700 px-5 py-3 text-sm font-medium text-slate-100 hover:bg-slate-800 transition-colors whitespace-nowrap"
             >
               <span>Mortgage Calculator</span>

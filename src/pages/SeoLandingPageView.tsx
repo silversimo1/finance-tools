@@ -10,6 +10,7 @@ import { CATEGORY_MAP } from '../data/categories';
 import { buildSeoLandingContent } from '../data/seoContentBuilder';
 import { SEO_PAGE_MAP } from '../data/seoLandingPages';
 import { Link } from '../lib/router';
+import { CALCULATOR_PATH_BY_ID } from '../lib/sitemap';
 
 export function SeoLandingPageView({ slug }: { slug: string }) {
   const page = SEO_PAGE_MAP[slug];
@@ -53,7 +54,7 @@ export function SeoLandingPageView({ slug }: { slug: string }) {
         </Link>
         <span aria-hidden="true">/</span>
         <Link
-          href={`/calculators/${calc.slug}`}
+          href={CALCULATOR_PATH_BY_ID[calc.id]}
           className="hover:text-slate-900 dark:hover:text-slate-200"
         >
           {calc.shortName}
@@ -204,7 +205,7 @@ export function SeoLandingPageView({ slug }: { slug: string }) {
             <ul className="space-y-2.5 text-sm">
               <li>
                 <Link
-                  href={`/calculators/${calc.slug}`}
+                  href={CALCULATOR_PATH_BY_ID[calc.id]}
                   className="text-emerald-700 dark:text-emerald-400 font-medium hover:underline"
                 >
                   Open Full {calc.name} →

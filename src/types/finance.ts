@@ -69,6 +69,21 @@ export interface CalculatorMeta {
   formulaSummary: string;
 }
 
+export interface CalculatorGuideSection {
+  heading: string;
+  paragraphs: string[];
+  table?: {
+    headers: string[];
+    rows: string[][];
+  };
+}
+
+export interface CalculatorGuide {
+  h1: string;
+  intro: string;
+  sections: CalculatorGuideSection[];
+}
+
 export interface BlogArticle {
   slug: string;
   title: string;

@@ -9,6 +9,7 @@ import { CALCULATOR_MAP } from '../data/calculatorsMeta';
 import { CATEGORY_MAP } from '../data/categories';
 import { Link } from '../lib/router';
 import { resolveRouteSeo } from '../lib/seo';
+import { CALCULATOR_PATH_BY_ID } from '../lib/sitemap';
 
 export function BlogIndexPage() {
   const origin = typeof window !== 'undefined' ? window.location.origin : 'https://finance.tools';
@@ -252,7 +253,7 @@ export function BlogArticlePage({ slug }: { slug: string }) {
               </p>
             </div>
             <Link
-              href={`/calculators/${calc.slug}`}
+              href={CALCULATOR_PATH_BY_ID[calc.id]}
               className="inline-flex items-center gap-2 rounded-lg bg-emerald-700 dark:bg-emerald-600 px-4 py-2.5 text-xs font-semibold text-white hover:bg-emerald-800 transition-colors whitespace-nowrap shrink-0"
             >
               <span>Launch Calculator</span>

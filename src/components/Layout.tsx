@@ -5,6 +5,7 @@ import { CALCULATORS } from '../data/calculatorsMeta';
 import { CATEGORIES } from '../data/categories';
 import { Link, useRouter } from '../lib/router';
 import { resolveRouteSeo } from '../lib/seo';
+import { CALCULATOR_ALIAS_PATHS, CALCULATOR_PATH_BY_ID } from '../lib/sitemap';
 import { AdSlot } from './AdSlot';
 
 interface LayoutProps {
@@ -50,7 +51,7 @@ export function Layout({ children }: LayoutProps) {
   }, []);
 
   const navItems = [
-    { label: 'Calculators', href: '/calculators/compound-interest' },
+    { label: 'Calculators', href: '/compound-interest-calculator' },
     { label: 'Categories', href: '/investing' },
     { label: 'Guides', href: '/blog' },
     { label: 'All Tools', href: '/tools' },
@@ -96,8 +97,10 @@ export function Layout({ children }: LayoutProps) {
                 pathname === item.href ||
                 (item.href === '/blog' && pathname.startsWith('/blog')) ||
                 (item.href === '/tools' && pathname.startsWith('/tools')) ||
-                (item.href === '/calculators/compound-interest' &&
-                  pathname.startsWith('/calculators')) ||
+                (item.href === '/compound-interest-calculator' &&
+                  (Boolean(CALCULATOR_ALIAS_PATHS[pathname]) ||
+                    pathname === '/roi-calculator' ||
+                    pathname.startsWith('/calculators'))) ||
                 (item.href === '/investing' &&
                   CATEGORIES.some((c) => pathname === `/${c.slug}`));
 
@@ -129,7 +132,7 @@ export function Layout({ children }: LayoutProps) {
             </button>
 
             <Link
-              href="/calculators/compound-interest"
+              href="/compound-interest-calculator"
               className="hidden sm:inline-flex items-center justify-center rounded-lg bg-emerald-700 dark:bg-emerald-600 px-4 py-2 text-xs font-semibold text-white hover:bg-emerald-800 dark:hover:bg-emerald-500 transition-colors whitespace-nowrap shrink-0"
             >
               Start Calculating
@@ -215,7 +218,7 @@ export function Layout({ children }: LayoutProps) {
                 {CALCULATORS.map((calc) => (
                   <li key={calc.id}>
                     <Link
-                      href={`/calculators/${calc.slug}`}
+                      href={CALCULATOR_PATH_BY_ID[calc.id]}
                       className="hover:text-emerald-700 dark:hover:text-emerald-400 transition-colors"
                     >
                       {calc.name}

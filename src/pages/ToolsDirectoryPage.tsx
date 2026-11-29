@@ -3,11 +3,15 @@ import { ArrowRight, Search } from 'lucide-react';
 import { CALCULATORS } from '../data/calculatorsMeta';
 import { SEO_LANDING_PAGES } from '../data/seoLandingPages';
 import { getHeadlineSummaryForPreset } from '../lib/calculators';
-import { Link } from '../lib/router';
+import { Link, useRouter } from '../lib/router';
 import type { CalculatorId } from '../types/finance';
 
 export function ToolsDirectoryPage() {
-  const [searchTerm, setSearchTerm] = useState('');
+  const { search } = useRouter();
+  const [searchTerm, setSearchTerm] = useState(() => {
+    if (!search) return '';
+    return new URLSearchParams(search).get('q') || '';
+  });
   const [selectedCalc, setSelectedCalc] = useState<CalculatorId | 'all'>('all');
 
   const filtered = useMemo(() => {
