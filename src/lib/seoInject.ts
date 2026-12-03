@@ -1,4 +1,4 @@
-import { resolveRouteSeo } from './seo';
+import { resolveRouteSeo, type RouteSeoMetadata } from './seo';
 
 export function escapeHtmlAttr(str: string): string {
   return str
@@ -8,74 +8,80 @@ export function escapeHtmlAttr(str: string): string {
     .replace(/>/g, '&gt;');
 }
 
-export function injectSeoIntoHtml(
+export interface InjectedSeoResult {
+  html: string;
+  seo: RouteSeoMetadata;
+}
+
+export function injectSeoWithStatus(
   html: string,
   reqPath: string,
   baseUrl: string
-): string {
+): InjectedSeoResult {
   const cleanBase = baseUrl.replace(/\/+$/, '');
   const seo = resolveRouteSeo(reqPath, cleanBase);
   const canonicalUrl = `${cleanBase}${seo.canonicalPath}`;
   const safeTitle = escapeHtmlAttr(seo.title);
   const safeDesc = escapeHtmlAttr(seo.description);
+  const safeCanonical = escapeHtmlAttr(canonicalUrl);
+  const safeImage = escapeHtmlAttr(seo.imageUrl);
+  const safeImageAlt = escapeHtmlAttr(seo.imageAlt);
+  const safeRobots = escapeHtmlAttr(seo.robots);
 
-  let out = html
-    .replace(/<title>[\s\S]*?<\/title>/i, `<title>${safeTitle}</title>`)
-    .replace(
-      /<meta\s+name="description"[\s\S]*?content="[^"]*"[\s\S]*?\/?>/i,
-      `<meta name="description" content="${safeDesc}" />`
-    )
-    .replace(
-      /<meta\s+property="og:title"[\s\S]*?content="[^"]*"[\s\S]*?\/?>/i,
-      `<meta property="og:title" content="${safeTitle}" />`
-    )
-    .replace(
-      /<meta\s+property="og:description"[\s\S]*?content="[^"]*"[\s\S]*?\/?>/i,
-      `<meta property="og:description" content="${safeDesc}" />`
-    )
-    .replace(
-      /<meta\s+property="og:type"[\s\S]*?content="[^"]*"[\s\S]*?\/?>/i,
-      `<meta property="og:type" content="${seo.ogType}" />`
-    )
-    .replace(
-      /<meta\s+name="twitter:title"[\s\S]*?content="[^"]*"[\s\S]*?\/?>/i,
-      `<meta name="twitter:title" content="${safeTitle}" />`
-    )
-    .replace(
-      /<meta\s+name="twitter:description"[\s\S]*?content="[^"]*"[\s\S]*?\/?>/i,
-      `<meta name="twitter:description" content="${safeDesc}" />`
-    );
-
-  const extraTags: string[] = [
-    `<link rel="canonical" href="${escapeHtmlAttr(canonicalUrl)}" />`,
-    `<meta property="og:url" content="${escapeHtmlAttr(canonicalUrl)}" />`,
-  ];
-
-  if (seo.imageUrl) {
-    const safeImage = escapeHtmlAttr(seo.imageUrl);
-    extraTags.push(`<meta property="og:image" content="${safeImage}" />`);
-    extraTags.push(`<meta name="twitter:image" content="${safeImage}" />`);
+  // Ensure exact <!DOCTYPE html> declaration at the top of every HTML page
+  let out = html.trimStart();
+  if (/^<!doctype\s+html>/i.test(out)) {
+    out = out.replace(/^<!doctype\s+html>/i, '<!DOCTYPE html>');
+  } else {
+    out = `<!DOCTYPE html>\n${out}`;
   }
 
+  // Strip static/placeholder SEO tags before injecting fresh route-specific tags
+  out = out
+    .replace(/<title>[\s\S]*?<\/title>/i, `<title>${safeTitle}</title>`)
+    .replace(/<meta\b[^>]*\bname=(["']?)description\1[^>]*\/?>/gi, '')
+    .replace(/<meta\b[^>]*\bname=(["']?)robots\1[^>]*\/?>/gi, '')
+    .replace(/<meta\b[^>]*\bproperty=(["']?)og:[^"'\s>]*\1[^>]*\/?>/gi, '')
+    .replace(/<meta\b[^>]*\bproperty=(["']?)article:[^"'\s>]*\1[^>]*\/?>/gi, '')
+    .replace(/<meta\b[^>]*\bname=(["']?)twitter:[^"'\s>]*\1[^>]*\/?>/gi, '')
+    .replace(/<link\b[^>]*\brel=(["']?)canonical\1[^>]*\/?>/gi, '');
+
+  const seoTags: string[] = [
+    `<meta data-ft-seo="true" name="description" content="${safeDesc}" />`,
+    `<meta data-ft-seo="true" name="robots" content="${safeRobots}" />`,
+    `<link data-ft-seo="true" rel="canonical" href="${safeCanonical}" />`,
+    `<meta data-ft-seo="true" property="og:title" content="${safeTitle}" />`,
+    `<meta data-ft-seo="true" property="og:description" content="${safeDesc}" />`,
+    `<meta data-ft-seo="true" property="og:type" content="${seo.ogType}" />`,
+    `<meta data-ft-seo="true" property="og:site_name" content="Finance.Tools" />`,
+    `<meta data-ft-seo="true" property="og:url" content="${safeCanonical}" />`,
+    `<meta data-ft-seo="true" property="og:image" content="${safeImage}" />`,
+    `<meta data-ft-seo="true" property="og:image:alt" content="${safeImageAlt}" />`,
+    `<meta data-ft-seo="true" name="twitter:card" content="summary_large_image" />`,
+    `<meta data-ft-seo="true" name="twitter:title" content="${safeTitle}" />`,
+    `<meta data-ft-seo="true" name="twitter:description" content="${safeDesc}" />`,
+    `<meta data-ft-seo="true" name="twitter:image" content="${safeImage}" />`,
+  ];
+
   if (seo.authorName) {
-    extraTags.push(
-      `<meta property="article:author" content="${escapeHtmlAttr(seo.authorName)}" />`
+    seoTags.push(
+      `<meta data-ft-seo="true" property="article:author" content="${escapeHtmlAttr(seo.authorName)}" />`
     );
   }
 
   if (seo.section) {
-    extraTags.push(
-      `<meta property="article:section" content="${escapeHtmlAttr(seo.section)}" />`
+    seoTags.push(
+      `<meta data-ft-seo="true" property="article:section" content="${escapeHtmlAttr(seo.section)}" />`
     );
   }
 
   for (const schema of seo.schemas) {
-    extraTags.push(
+    seoTags.push(
       `<script type="application/ld+json" data-ft-schema="true">${JSON.stringify(schema).replace(/</g, '\\u003c')}</script>`
     );
   }
 
-  const headExtras = extraTags.join('\n    ');
+  const headExtras = seoTags.join('\n    ');
 
   if (out.includes('<!--SSR_HEAD_PLACEHOLDER-->')) {
     out = out.replace('<!--SSR_HEAD_PLACEHOLDER-->', headExtras);
@@ -83,5 +89,13 @@ export function injectSeoIntoHtml(
     out = out.replace(/<\/head>/i, `    ${headExtras}\n  </head>`);
   }
 
-  return out;
+  return { html: out, seo };
+}
+
+export function injectSeoIntoHtml(
+  html: string,
+  reqPath: string,
+  baseUrl: string
+): string {
+  return injectSeoWithStatus(html, reqPath, baseUrl).html;
 }

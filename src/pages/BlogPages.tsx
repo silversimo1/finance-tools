@@ -1,5 +1,4 @@
 import React from 'react';
-import { Helmet } from 'react-helmet-async';
 import { ArrowRight } from 'lucide-react';
 import { AdSlot } from '../components/AdSlot';
 import { AffiliateSection } from '../components/AffiliateSection';
@@ -8,33 +7,12 @@ import { ARTICLE_MAP, BLOG_ARTICLES } from '../data/blogArticles';
 import { CALCULATOR_MAP } from '../data/calculatorsMeta';
 import { CATEGORY_MAP } from '../data/categories';
 import { Link } from '../lib/router';
-import { resolveRouteSeo } from '../lib/seo';
 import { CALCULATOR_PATH_BY_ID } from '../lib/sitemap';
+import { NotFoundPage } from './NotFoundPage';
 
 export function BlogIndexPage() {
-  const origin = typeof window !== 'undefined' ? window.location.origin : 'https://finance.tools';
-  const seo = resolveRouteSeo('/blog', origin);
-  const canonicalUrl = `${origin}${seo.canonicalPath}`;
-
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 space-y-10">
-      <Helmet>
-        <title>{seo.title}</title>
-        <meta name="description" content={seo.description} />
-        <link rel="canonical" href={canonicalUrl} />
-        <meta property="og:type" content="website" />
-        <meta property="og:title" content={seo.title} />
-        <meta property="og:description" content={seo.description} />
-        <meta property="og:url" content={canonicalUrl} />
-        <meta name="twitter:card" content="summary_large_image" />
-        <meta name="twitter:title" content={seo.title} />
-        <meta name="twitter:description" content={seo.description} />
-        {seo.schemas.map((schema, idx) => (
-          <script key={idx} type="application/ld+json">
-            {JSON.stringify(schema)}
-          </script>
-        ))}
-      </Helmet>
       <div className="max-w-3xl space-y-3">
         <p className="text-xs font-semibold text-emerald-700 dark:text-emerald-400">
           Finance.Tools Editorial Research
@@ -58,6 +36,10 @@ export function BlogIndexPage() {
               <img
                 src={art.imageUrl}
                 alt={art.imageAlt}
+                width={800}
+                height={600}
+                loading="lazy"
+                decoding="async"
                 referrerPolicy="no-referrer"
                 className="w-full h-full object-cover group-hover:scale-[1.02] transition-transform duration-300"
               />
@@ -94,38 +76,13 @@ export function BlogIndexPage() {
 
 export function BlogArticlePage({ slug }: { slug: string }) {
   const article = ARTICLE_MAP[slug];
-  if (!article) return <BlogIndexPage />;
+  if (!article) return <NotFoundPage />;
 
   const calc = CALCULATOR_MAP[article.relatedCalculatorId];
   const category = CATEGORY_MAP[article.category];
-  const origin = typeof window !== 'undefined' ? window.location.origin : 'https://finance.tools';
-  const seo = resolveRouteSeo(`/blog/${article.slug}`, origin);
-  const canonicalUrl = `${origin}/blog/${article.slug}`;
-  const ogImageUrl = `${origin}${article.imageUrl}`;
 
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 space-y-10">
-      <Helmet>
-        <title>{article.metaTitle}</title>
-        <meta name="description" content={article.metaDescription} />
-        <link rel="canonical" href={canonicalUrl} />
-        <meta property="og:type" content="article" />
-        <meta property="og:title" content={article.metaTitle} />
-        <meta property="og:description" content={article.metaDescription} />
-        <meta property="og:url" content={canonicalUrl} />
-        <meta property="og:image" content={ogImageUrl} />
-        <meta property="article:author" content={article.authorName} />
-        <meta property="article:section" content={category.name} />
-        <meta name="twitter:card" content="summary_large_image" />
-        <meta name="twitter:title" content={article.metaTitle} />
-        <meta name="twitter:description" content={article.metaDescription} />
-        <meta name="twitter:image" content={ogImageUrl} />
-        {seo.schemas.map((schema, idx) => (
-          <script key={idx} type="application/ld+json">
-            {JSON.stringify(schema)}
-          </script>
-        ))}
-      </Helmet>
       {/* Breadcrumb */}
       <nav aria-label="Breadcrumb" className="text-xs text-slate-500 dark:text-slate-400 flex flex-wrap items-center gap-2">
         <Link href="/" className="hover:text-slate-900 dark:hover:text-slate-200">
@@ -169,6 +126,10 @@ export function BlogArticlePage({ slug }: { slug: string }) {
             <img
               src={article.imageUrl}
               alt={article.imageAlt}
+              width={1280}
+              height={720}
+              fetchPriority="high"
+              decoding="async"
               referrerPolicy="no-referrer"
               className="w-full h-full object-cover"
             />

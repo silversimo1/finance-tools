@@ -2,7 +2,7 @@ import express from 'express';
 import fs from 'fs';
 import path from 'path';
 import { fileURLToPath } from 'url';
-import { injectSeoIntoHtml } from './src/lib/seoInject.ts';
+import { injectSeoWithStatus } from './src/lib/seoInject.ts';
 import { buildRobotsTxt, buildSitemapXml } from './src/lib/sitemap.ts';
 
 const __filename = fileURLToPath(import.meta.url);
@@ -55,6 +55,16 @@ async function startServer() {
       .send(sitemap);
   });
 
+  // Prevent 404 console errors when browsers request /favicon.ico
+  app.get('/favicon.ico', (_req, res) => {
+    const svgPath = path.resolve(__dirname, isProd ? 'dist/favicon.svg' : 'public/favicon.svg');
+    if (fs.existsSync(svgPath)) {
+      res.status(200).set({ 'Content-Type': 'image/svg+xml' }).sendFile(svgPath);
+      return;
+    }
+    res.status(204).end();
+  });
+
   if (!isProd) {
     const { createServer: createViteServer } = await import('vite');
     const vite = await createViteServer({
@@ -71,8 +81,8 @@ async function startServer() {
         let template = fs.readFileSync(templatePath, 'utf-8');
         template = await vite.transformIndexHtml(url, template);
         const reqPath = req.originalUrl.split('?')[0] || '/';
-        const finalHtml = injectSeoIntoHtml(template, reqPath, getBaseUrl(req));
-        res.status(200).set({ 'Content-Type': 'text/html' }).end(finalHtml);
+        const { html: finalHtml, seo } = injectSeoWithStatus(template, reqPath, getBaseUrl(req));
+        res.status(seo.status).set({ 'Content-Type': 'text/html; charset=utf-8' }).end(finalHtml);
       } catch (e) {
         next(e);
       }
@@ -85,8 +95,8 @@ async function startServer() {
       const templatePath = path.join(distPath, 'index.html');
       const template = fs.readFileSync(templatePath, 'utf-8');
       const reqPath = req.originalUrl.split('?')[0] || '/';
-      const finalHtml = injectSeoIntoHtml(template, reqPath, getBaseUrl(req));
-      res.status(200).set({ 'Content-Type': 'text/html' }).end(finalHtml);
+      const { html: finalHtml, seo } = injectSeoWithStatus(template, reqPath, getBaseUrl(req));
+      res.status(seo.status).set({ 'Content-Type': 'text/html; charset=utf-8' }).end(finalHtml);
     });
   }
 

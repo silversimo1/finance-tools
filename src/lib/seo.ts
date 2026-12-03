@@ -10,11 +10,17 @@ export interface RouteSeoMetadata {
   description: string;
   canonicalPath: string;
   ogType: 'website' | 'article';
-  imageUrl?: string;
+  imageUrl: string;
+  imageAlt: string;
+  robots: string;
+  status: number;
   authorName?: string;
   section?: string;
   schemas: Record<string, unknown>[];
 }
+
+const DEFAULT_OG_IMAGE_PATH = '/src/assets/images/hero_finance_editorial_1795619728955.jpg';
+const DEFAULT_OG_IMAGE_ALT = 'Finance.Tools interactive financial calculator and wealth planning suite';
 
 export const HOME_FAQS: FAQItem[] = [
   {
@@ -120,6 +126,10 @@ function resolveCalculatorSeo(calcId: CalculatorId, baseUrl: string): RouteSeoMe
     description: calc.metaDescription,
     canonicalPath,
     ogType: 'website',
+    imageUrl: `${baseUrl}${DEFAULT_OG_IMAGE_PATH}`,
+    imageAlt: `${calc.name} interactive chart and projection tools on Finance.Tools`,
+    robots: 'index, follow',
+    status: 200,
     schemas: [
       buildWebsiteSchema(baseUrl),
       buildCalculatorSchema(baseUrl, calc.name, calc.metaDescription, canonicalPath),
@@ -134,7 +144,35 @@ function resolveCalculatorSeo(calcId: CalculatorId, baseUrl: string): RouteSeoMe
 }
 
 export function resolveRouteSeo(pathname: string, baseUrl = 'https://finance.tools'): RouteSeoMetadata {
+  const cleanBase = baseUrl.replace(/\/+$/, '');
   const cleanPath = pathname === '/' ? '/' : pathname.replace(/\/+$/, '');
+  const defaultImage = `${cleanBase}${DEFAULT_OG_IMAGE_PATH}`;
+
+  // Homepage
+  if (cleanPath === '/') {
+    return {
+      title: 'Finance.Tools | Free Financial Calculators & Wealth Planning',
+      description:
+        'Calculate compound interest, FIRE timelines, retirement savings, mortgage payments, loans, and investment growth with interactive charts and guides.',
+      canonicalPath: '/',
+      ogType: 'website',
+      imageUrl: defaultImage,
+      imageAlt: DEFAULT_OG_IMAGE_ALT,
+      robots: 'index, follow',
+      status: 200,
+      schemas: [
+        buildWebsiteSchema(cleanBase),
+        buildCalculatorSchema(
+          cleanBase,
+          'Finance.Tools',
+          'Precision financial calculator suite for compound interest, FIRE, retirement, mortgages, loans, and investment growth.',
+          '/'
+        ),
+        buildBreadcrumbSchema(cleanBase, [{ name: 'Home', path: '/' }]),
+        buildFaqSchema(HOME_FAQS),
+      ],
+    };
+  }
 
   // Category pages
   const catSlug = cleanPath.slice(1) as CategorySlug;
@@ -145,13 +183,17 @@ export function resolveRouteSeo(pathname: string, baseUrl = 'https://finance.too
       description: cat.metaDescription,
       canonicalPath: `/${cat.slug}`,
       ogType: 'website',
+      imageUrl: defaultImage,
+      imageAlt: `${cat.name} calculators and guides on Finance.Tools`,
+      robots: 'index, follow',
+      status: 200,
       schemas: [
-        buildWebsiteSchema(baseUrl),
-        buildBreadcrumbSchema(baseUrl, [
+        buildWebsiteSchema(cleanBase),
+        buildBreadcrumbSchema(cleanBase, [
           { name: 'Home', path: '/' },
           { name: cat.shortName, path: `/${cat.slug}` },
         ]),
-        buildCalculatorSchema(baseUrl, `Finance.Tools ${cat.name}`, cat.metaDescription, `/${cat.slug}`),
+        buildCalculatorSchema(cleanBase, `Finance.Tools ${cat.name}`, cat.metaDescription, `/${cat.slug}`),
       ],
     };
   }
@@ -160,7 +202,7 @@ export function resolveRouteSeo(pathname: string, baseUrl = 'https://finance.too
   const standaloneCalcId =
     CALCULATOR_ALIAS_PATHS[cleanPath] ?? (cleanPath === '/roi-calculator' ? 'roi' : undefined);
   if (standaloneCalcId && CALCULATOR_MAP[standaloneCalcId]) {
-    return resolveCalculatorSeo(standaloneCalcId, baseUrl);
+    return resolveCalculatorSeo(standaloneCalcId, cleanBase);
   }
 
   // Legacy /calculators/:slug routes (canonicalize to standalone SEO path)
@@ -168,7 +210,7 @@ export function resolveRouteSeo(pathname: string, baseUrl = 'https://finance.too
     const slug = cleanPath.replace('/calculators/', '');
     const calc = Object.values(CALCULATOR_MAP).find((c) => c.slug === slug);
     if (calc) {
-      return resolveCalculatorSeo(calc.id, baseUrl);
+      return resolveCalculatorSeo(calc.id, cleanBase);
     }
   }
 
@@ -185,10 +227,14 @@ export function resolveRouteSeo(pathname: string, baseUrl = 'https://finance.too
         description: page.metaDescription,
         canonicalPath: `/tools/${page.slug}`,
         ogType: 'website',
+        imageUrl: defaultImage,
+        imageAlt: `${page.title} interactive projection tool on Finance.Tools`,
+        robots: 'index, follow',
+        status: 200,
         schemas: [
-          buildWebsiteSchema(baseUrl),
-          buildCalculatorSchema(baseUrl, page.title, page.metaDescription, `/tools/${page.slug}`),
-          buildBreadcrumbSchema(baseUrl, [
+          buildWebsiteSchema(cleanBase),
+          buildCalculatorSchema(cleanBase, page.title, page.metaDescription, `/tools/${page.slug}`),
+          buildBreadcrumbSchema(cleanBase, [
             { name: 'Home', path: '/' },
             { name: cat.shortName, path: `/${cat.slug}` },
             { name: calc.shortName, path: calcPath },
@@ -208,9 +254,13 @@ export function resolveRouteSeo(pathname: string, baseUrl = 'https://finance.too
         'Browse 100 specialized calculators for compound interest, FIRE by age, inflation-adjusted retirement, mortgages, loans, and ROI.',
       canonicalPath: '/tools',
       ogType: 'website',
+      imageUrl: defaultImage,
+      imageAlt: DEFAULT_OG_IMAGE_ALT,
+      robots: 'index, follow',
+      status: 200,
       schemas: [
-        buildWebsiteSchema(baseUrl),
-        buildBreadcrumbSchema(baseUrl, [
+        buildWebsiteSchema(cleanBase),
+        buildBreadcrumbSchema(cleanBase, [
           { name: 'Home', path: '/' },
           { name: 'All Tools', path: '/tools' },
         ]),
@@ -226,9 +276,13 @@ export function resolveRouteSeo(pathname: string, baseUrl = 'https://finance.too
         'Read in-depth guides on compound interest, the FIRE movement, retirement readiness, renting vs buying a home, and investing mistakes.',
       canonicalPath: '/blog',
       ogType: 'website',
+      imageUrl: defaultImage,
+      imageAlt: 'Personal finance research guides and wealth math articles on Finance.Tools',
+      robots: 'index, follow',
+      status: 200,
       schemas: [
-        buildWebsiteSchema(baseUrl),
-        buildBreadcrumbSchema(baseUrl, [
+        buildWebsiteSchema(cleanBase),
+        buildBreadcrumbSchema(cleanBase, [
           { name: 'Home', path: '/' },
           { name: 'Guides', path: '/blog' },
         ]),
@@ -242,18 +296,21 @@ export function resolveRouteSeo(pathname: string, baseUrl = 'https://finance.too
     const art = ARTICLE_MAP[slug];
     if (art) {
       const cat = CATEGORY_MAP[art.category];
-      const articleUrl = `${baseUrl}/blog/${art.slug}`;
-      const absoluteImage = `${baseUrl}${art.imageUrl}`;
+      const articleUrl = `${cleanBase}/blog/${art.slug}`;
+      const absoluteImage = `${cleanBase}${art.imageUrl}`;
       return {
         title: art.metaTitle,
         description: art.metaDescription,
         canonicalPath: `/blog/${art.slug}`,
         ogType: 'article',
         imageUrl: absoluteImage,
+        imageAlt: art.imageAlt,
+        robots: 'index, follow',
+        status: 200,
         authorName: art.authorName,
         section: cat.name,
         schemas: [
-          buildWebsiteSchema(baseUrl),
+          buildWebsiteSchema(cleanBase),
           {
             '@context': 'https://schema.org',
             '@type': 'Article',
@@ -266,7 +323,7 @@ export function resolveRouteSeo(pathname: string, baseUrl = 'https://finance.too
             publisher: { '@type': 'Organization', name: 'Finance.Tools' },
             mainEntityOfPage: articleUrl,
           },
-          buildBreadcrumbSchema(baseUrl, [
+          buildBreadcrumbSchema(cleanBase, [
             { name: 'Home', path: '/' },
             { name: 'Guides', path: '/blog' },
             { name: art.title, path: `/blog/${art.slug}` },
@@ -275,34 +332,23 @@ export function resolveRouteSeo(pathname: string, baseUrl = 'https://finance.too
         ],
       };
     }
-
-    return {
-      title: 'Personal Finance Guides & Wealth Research | Finance.Tools',
-      description:
-        'Read in-depth guides on compound interest, the FIRE movement, retirement readiness, renting vs buying a home, and investing mistakes.',
-      canonicalPath: '/blog',
-      ogType: 'website',
-      schemas: [
-        buildWebsiteSchema(baseUrl),
-        buildBreadcrumbSchema(baseUrl, [
-          { name: 'Home', path: '/' },
-          { name: 'Guides', path: '/blog' },
-        ]),
-      ],
-    };
   }
 
   // Partners / Affiliate Directory
   if (cleanPath === '/partners') {
     return {
-      title: 'Compare Brokers, High-Yield Savings & Mortgage Lenders | Finance.Tools',
+      title: 'Compare Brokers, Savings & Mortgage Lenders | Finance.Tools',
       description:
         'Independent comparison of top investment brokers, high-yield savings accounts, mortgage providers, and IRA platforms.',
       canonicalPath: '/partners',
       ogType: 'website',
+      imageUrl: defaultImage,
+      imageAlt: 'Comparison of vetted investment brokers, savings accounts, and mortgage lenders',
+      robots: 'index, follow',
+      status: 200,
       schemas: [
-        buildWebsiteSchema(baseUrl),
-        buildBreadcrumbSchema(baseUrl, [
+        buildWebsiteSchema(cleanBase),
+        buildBreadcrumbSchema(cleanBase, [
           { name: 'Home', path: '/' },
           { name: 'Partners', path: '/partners' },
         ]),
@@ -310,23 +356,17 @@ export function resolveRouteSeo(pathname: string, baseUrl = 'https://finance.too
     };
   }
 
-  // Homepage fallback
+  // 404 Not Found fallback
   return {
-    title: 'Finance.Tools | Free Financial Calculators & Wealth Planning',
+    title: 'Page Not Found (404) | Finance.Tools',
     description:
-      'Calculate compound interest, FIRE timelines, retirement savings, mortgage payments, loans, and investment growth with interactive charts and guides.',
-    canonicalPath: '/',
+      'The requested financial calculator or guide could not be found. Browse Finance.Tools for free compound interest, FIRE, mortgage, and retirement tools.',
+    canonicalPath: cleanPath,
     ogType: 'website',
-    schemas: [
-      buildWebsiteSchema(baseUrl),
-      buildCalculatorSchema(
-        baseUrl,
-        'Finance.Tools',
-        'Precision financial calculator suite for compound interest, FIRE, retirement, mortgages, loans, and investment growth.',
-        '/'
-      ),
-      buildBreadcrumbSchema(baseUrl, [{ name: 'Home', path: '/' }]),
-      buildFaqSchema(HOME_FAQS),
-    ],
+    imageUrl: defaultImage,
+    imageAlt: DEFAULT_OG_IMAGE_ALT,
+    robots: 'noindex, nofollow',
+    status: 404,
+    schemas: [buildWebsiteSchema(cleanBase)],
   };
 }

@@ -1,4 +1,4 @@
-import { injectSeoIntoHtml } from './src/lib/seoInject';
+import { injectSeoWithStatus } from './src/lib/seoInject';
 import { buildRobotsTxt, buildSitemapXml } from './src/lib/sitemap';
 
 interface WorkerEnv {
@@ -74,12 +74,29 @@ export default {
       return new Response('ASSETS binding is not configured.', { status: 500 });
     }
 
-    // 3. Static assets (JS, CSS, images, fonts, etc.) pass straight through
+    // 3. Serve favicon.svg when browsers request /favicon.ico to prevent 404 console errors
+    if (url.pathname === '/favicon.ico') {
+      const svgReq = new Request(new URL('/favicon.svg', url.origin).toString(), {
+        method: 'GET',
+      });
+      const svgRes = await env.ASSETS.fetch(svgReq);
+      if (svgRes.ok) {
+        return new Response(svgRes.body, {
+          status: 200,
+          headers: {
+            'Content-Type': 'image/svg+xml',
+            'Cache-Control': 'public, max-age=86400',
+          },
+        });
+      }
+    }
+
+    // 4. Static assets (JS, CSS, images, fonts, etc.) pass straight through
     if (isStaticAssetRequest(url.pathname)) {
       return env.ASSETS.fetch(request);
     }
 
-    // 4. HTML page requests: read dist/index.html and inject per-route SEO metadata
+    // 5. HTML page requests: read dist/index.html, inject per-route SEO metadata, and return accurate HTTP status (200 or 404)
     const indexRequest = new Request(new URL('/index.html', url.origin).toString(), {
       method: 'GET',
     });
@@ -89,13 +106,13 @@ export default {
     }
 
     const templateHtml = await indexResponse.text();
-    const modifiedHtml = injectSeoIntoHtml(templateHtml, url.pathname, baseUrl);
+    const { html: modifiedHtml, seo } = injectSeoWithStatus(templateHtml, url.pathname, baseUrl);
 
     return new Response(modifiedHtml, {
-      status: 200,
+      status: seo.status,
       headers: {
         'Content-Type': 'text/html; charset=utf-8',
-        'Cache-Control': 'public, max-age=0, must-revalidate',
+        'Cache-Control': seo.status === 200 ? 'public, max-age=0, must-revalidate' : 'no-store',
       },
     });
   },

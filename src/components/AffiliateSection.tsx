@@ -40,6 +40,7 @@ export function AffiliateSection({ group, compact = false }: AffiliateSectionPro
         {partners.map((partner) => (
           <div
             key={partner.id}
+            id={partner.id}
             className="flex flex-col justify-between rounded-lg border border-slate-200 dark:border-slate-800 bg-slate-50/60 dark:bg-slate-950/60 p-5"
           >
             <div>
@@ -76,10 +77,9 @@ export function AffiliateSection({ group, compact = false }: AffiliateSectionPro
             </div>
 
             <div className="mt-5 pt-3">
-              <a
-                href={partner.url}
-                onClick={(e) => {
-                  e.preventDefault();
+              <button
+                type="button"
+                onClick={() => {
                   const el = document.getElementById(`disclosure-${partner.id}`);
                   if (el) {
                     el.textContent = `Simulated affiliate link for ${partner.name} — ready for partner tracking URL.`;
@@ -89,10 +89,10 @@ export function AffiliateSection({ group, compact = false }: AffiliateSectionPro
               >
                 <span>{partner.ctaLabel}</span>
                 <ArrowUpRight className="w-3.5 h-3.5" aria-hidden="true" />
-              </a>
+              </button>
               <p
                 id={`disclosure-${partner.id}`}
-                className="mt-2 text-[11px] text-slate-500 dark:text-slate-400"
+                className="mt-2 text-xs text-slate-500 dark:text-slate-400"
               >
                 {partner.disclosure}
               </p>

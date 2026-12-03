@@ -44,7 +44,7 @@ export function AdSlot({ variant, className = '' }: AdSlotProps) {
       aria-label="Advertisement slot"
       className={`no-print w-full rounded-lg border border-dashed border-slate-200 dark:border-slate-800 bg-slate-100/70 dark:bg-slate-900/50 flex flex-col items-center justify-center px-4 py-3 text-center transition-colors ${cfg.minHeight} ${className}`}
     >
-      <span className="text-[11px] font-medium tracking-wide text-slate-400 dark:text-slate-500">
+      <span className="text-xs font-medium tracking-wide text-slate-500 dark:text-slate-400">
         {cfg.label}
       </span>
       <span className="mt-0.5 text-xs text-slate-500 dark:text-slate-400">

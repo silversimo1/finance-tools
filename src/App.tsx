@@ -8,6 +8,7 @@ import { BlogArticlePage, BlogIndexPage } from './pages/BlogPages';
 import { CalculatorPage } from './pages/CalculatorPage';
 import { CategoryPage } from './pages/CategoryPage';
 import { HomePage } from './pages/HomePage';
+import { NotFoundPage } from './pages/NotFoundPage';
 import { PartnersPage } from './pages/PartnersPage';
 import { SeoLandingPageView } from './pages/SeoLandingPageView';
 import { ToolsDirectoryPage } from './pages/ToolsDirectoryPage';
@@ -61,7 +62,7 @@ function PageView() {
     return <PartnersPage />;
   }
 
-  return <HomePage />;
+  return <NotFoundPage />;
 }
 
 export default function App() {

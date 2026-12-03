@@ -12,11 +12,13 @@ import { SEO_LANDING_PAGES } from '../data/seoLandingPages';
 import { Link } from '../lib/router';
 import { CALCULATOR_PATH_BY_ID } from '../lib/sitemap';
 import type { CalculatorId } from '../types/finance';
+import { NotFoundPage } from './NotFoundPage';
 
 export function CalculatorPage({ slug }: { slug: string }) {
-  const calc =
-    Object.values(CALCULATOR_MAP).find((c) => c.slug === slug) ??
-    CALCULATOR_MAP['compound-interest'];
+  const calc = Object.values(CALCULATOR_MAP).find((c) => c.slug === slug);
+  if (!calc) {
+    return <NotFoundPage />;
+  }
   const category = CATEGORY_MAP[calc.category];
   const guide = CALCULATOR_GUIDES[calc.id];
   const scenarios = SEO_LANDING_PAGES.filter((p) => p.calculatorId === calc.id).slice(0, 8);

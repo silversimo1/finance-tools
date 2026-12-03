@@ -43,10 +43,10 @@ export function Layout({ children }: LayoutProps) {
   const seo = useMemo(() => resolveRouteSeo(pathname, origin), [pathname, origin]);
   const canonicalUrl = `${origin}${seo.canonicalPath}`;
 
-  // Clean up SSR-injected JSON-LD scripts once Helmet mounts on the client
+  // Clean up SSR-injected meta and JSON-LD tags once Helmet mounts on the client
   useEffect(() => {
     document.head
-      .querySelectorAll('script[data-ft-schema="true"], link[rel="canonical"]:not([data-rh="true"])')
+      .querySelectorAll('[data-ft-seo="true"], [data-ft-schema="true"], link[rel="canonical"]:not([data-rh="true"])')
       .forEach((node) => node.remove());
   }, []);
 
@@ -63,13 +63,21 @@ export function Layout({ children }: LayoutProps) {
       <Helmet>
         <title>{seo.title}</title>
         <meta name="description" content={seo.description} />
+        <meta name="robots" content={seo.robots} />
+        <link rel="canonical" href={canonicalUrl} />
         <meta property="og:title" content={seo.title} />
         <meta property="og:description" content={seo.description} />
         <meta property="og:type" content={seo.ogType} />
+        <meta property="og:site_name" content="Finance.Tools" />
         <meta property="og:url" content={canonicalUrl} />
+        <meta property="og:image" content={seo.imageUrl} />
+        <meta property="og:image:alt" content={seo.imageAlt} />
+        {seo.authorName && <meta property="article:author" content={seo.authorName} />}
+        {seo.section && <meta property="article:section" content={seo.section} />}
+        <meta name="twitter:card" content="summary_large_image" />
         <meta name="twitter:title" content={seo.title} />
         <meta name="twitter:description" content={seo.description} />
-        <link rel="canonical" href={canonicalUrl} />
+        <meta name="twitter:image" content={seo.imageUrl} />
         {seo.schemas.map((schema, idx) => (
           <script key={idx} type="application/ld+json">
             {JSON.stringify(schema)}

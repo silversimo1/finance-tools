@@ -143,6 +143,10 @@ export function CategoryPage({ slug }: { slug: CategorySlug }) {
                         <img
                           src={art.imageUrl}
                           alt={art.imageAlt}
+                          width={800}
+                          height={600}
+                          loading="lazy"
+                          decoding="async"
                           referrerPolicy="no-referrer"
                           className="w-full h-full object-cover"
                         />

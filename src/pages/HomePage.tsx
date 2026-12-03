@@ -174,6 +174,10 @@ export function HomePage() {
                   <img
                     src="/src/assets/images/hero_finance_editorial_1795619728955.jpg"
                     alt="Sunlit modern financial planning desk with printed charts"
+                    width={1200}
+                    height={900}
+                    fetchPriority="high"
+                    decoding="async"
                     referrerPolicy="no-referrer"
                     onError={() => setHeroImgFailed(true)}
                     className="w-full h-full object-cover"
@@ -270,7 +274,7 @@ export function HomePage() {
 
                 <div className="mt-5 pt-4 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between gap-3">
                   <div>
-                    <div className="text-[11px] text-slate-500 dark:text-slate-400">
+                    <div className="text-xs text-slate-500 dark:text-slate-400">
                       {preview.primaryLabel}
                     </div>
                     <div className="font-mono text-base font-semibold tabular-nums text-emerald-700 dark:text-emerald-400">
@@ -354,7 +358,7 @@ export function HomePage() {
                 className="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-4 hover:border-emerald-600/50 transition-colors flex flex-col justify-between"
               >
                 <div>
-                  <div className="text-[11px] font-medium text-slate-500 dark:text-slate-400 capitalize">
+                  <div className="text-xs font-medium text-slate-500 dark:text-slate-400 capitalize">
                     {page.category}
                   </div>
                   <h3 className="mt-1 text-sm font-semibold text-slate-900 dark:text-slate-100 leading-snug">
@@ -441,6 +445,10 @@ export function HomePage() {
                 <img
                   src={art.imageUrl}
                   alt={art.imageAlt}
+                  width={800}
+                  height={600}
+                  loading="lazy"
+                  decoding="async"
                   referrerPolicy="no-referrer"
                   className="w-full h-full object-cover group-hover:scale-[1.02] transition-transform duration-300"
                 />
