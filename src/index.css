@@ -36,7 +36,16 @@ input[type="range"] {
   accent-color: #10b981;
 }
 
+.cv-auto {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 420px;
+}
+
 @media print {
+  .cv-auto {
+    content-visibility: visible !important;
+  }
+
   header,
   footer,
   nav,

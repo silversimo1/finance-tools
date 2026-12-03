@@ -3,6 +3,7 @@ import { ArrowRight, Calculator, Search } from 'lucide-react';
 import { AdSlot } from '../components/AdSlot';
 import { AffiliateSection } from '../components/AffiliateSection';
 import { FaqAccordion } from '../components/FaqAccordion';
+import { LazyImage } from '../components/LazyImage';
 import { BLOG_ARTICLES } from '../data/blogArticles';
 import { CALCULATORS } from '../data/calculatorsMeta';
 import { CATEGORIES } from '../data/categories';
@@ -171,14 +172,13 @@ export function HomePage() {
             <div className="lg:col-span-5">
               <div className="h-full min-h-[260px] rounded-xl overflow-hidden border border-slate-200 dark:border-slate-800 bg-slate-100 dark:bg-slate-950">
                 {!heroImgFailed ? (
-                  <img
+                  <LazyImage
                     src="/src/assets/images/hero_finance_editorial_1795619728955.jpg"
                     alt="Sunlit modern financial planning desk with printed charts"
-                    width={1200}
-                    height={900}
-                    fetchPriority="high"
-                    decoding="async"
-                    referrerPolicy="no-referrer"
+                    width={1376}
+                    height={768}
+                    priority
+                    sizes="(max-width: 1024px) 100vw, 520px"
                     onError={() => setHeroImgFailed(true)}
                     className="w-full h-full object-cover"
                   />
@@ -329,7 +329,7 @@ export function HomePage() {
       </div>
 
       {/* Featured Long-Tail Scenarios */}
-      <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <section className="cv-auto max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-6">
           <div>
             <h2 className="text-2xl md:text-3xl font-semibold tracking-tight text-slate-900 dark:text-slate-100">
@@ -416,7 +416,7 @@ export function HomePage() {
       </section>
 
       {/* Latest Finance Articles */}
-      <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <section className="cv-auto max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-6">
           <div>
             <h2 className="text-2xl md:text-3xl font-semibold tracking-tight text-slate-900 dark:text-slate-100">
@@ -442,14 +442,12 @@ export function HomePage() {
               className="group rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 overflow-hidden hover:border-slate-400 dark:hover:border-slate-600 transition-colors flex flex-col"
             >
               <div className="aspect-[4/3] bg-slate-100 dark:bg-slate-950 overflow-hidden">
-                <img
+                <LazyImage
                   src={art.imageUrl}
                   alt={art.imageAlt}
-                  width={800}
-                  height={600}
-                  loading="lazy"
-                  decoding="async"
-                  referrerPolicy="no-referrer"
+                  width={1200}
+                  height={896}
+                  sizes="(max-width: 768px) 100vw, (max-width: 1024px) 50vw, 400px"
                   className="w-full h-full object-cover group-hover:scale-[1.02] transition-transform duration-300"
                 />
               </div>

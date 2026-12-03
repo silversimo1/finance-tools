@@ -2,6 +2,7 @@ import React from 'react';
 import { ArrowRight } from 'lucide-react';
 import { AdSlot } from '../components/AdSlot';
 import { AffiliateSection } from '../components/AffiliateSection';
+import { LazyImage } from '../components/LazyImage';
 import { BLOG_ARTICLES } from '../data/blogArticles';
 import { CALCULATOR_MAP } from '../data/calculatorsMeta';
 import { CATEGORIES, CATEGORY_MAP } from '../data/categories';
@@ -140,14 +141,12 @@ export function CategoryPage({ slug }: { slug: CategorySlug }) {
                       className="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 overflow-hidden hover:border-slate-400 transition-colors"
                     >
                       <div className="aspect-[4/3] bg-slate-100 dark:bg-slate-950">
-                        <img
+                        <LazyImage
                           src={art.imageUrl}
                           alt={art.imageAlt}
-                          width={800}
-                          height={600}
-                          loading="lazy"
-                          decoding="async"
-                          referrerPolicy="no-referrer"
+                          width={1200}
+                          height={896}
+                          sizes="(max-width: 640px) 100vw, 400px"
                           className="w-full h-full object-cover"
                         />
                       </div>

@@ -1,5 +1,6 @@
+import { CALCULATOR_MAP } from './src/data/calculatorsMeta';
 import { injectSeoWithStatus } from './src/lib/seoInject';
-import { buildRobotsTxt, buildSitemapXml } from './src/lib/sitemap';
+import { buildRobotsTxt, buildSitemapXml, CALCULATOR_PATH_BY_ID } from './src/lib/sitemap';
 
 interface WorkerEnv {
   ASSETS?: {
@@ -70,11 +71,25 @@ export default {
       });
     }
 
+    // 3. 301 redirect legacy /calculators/:slug and /roi-calculator URLs to standalone SEO routes
+    const cleanPath = url.pathname === '/' ? '/' : url.pathname.replace(/\/+$/, '');
+    if (cleanPath === '/roi-calculator') {
+      return Response.redirect(`${url.origin}${CALCULATOR_PATH_BY_ID.roi}${url.search}`, 301);
+    }
+    if (cleanPath.startsWith('/calculators/')) {
+      const slug = cleanPath.replace('/calculators/', '');
+      const calc = Object.values(CALCULATOR_MAP).find((c) => c.slug === slug);
+      if (calc) {
+        const canonicalPath = CALCULATOR_PATH_BY_ID[calc.id];
+        return Response.redirect(`${url.origin}${canonicalPath}${url.search}`, 301);
+      }
+    }
+
     if (!env.ASSETS) {
       return new Response('ASSETS binding is not configured.', { status: 500 });
     }
 
-    // 3. Serve favicon.svg when browsers request /favicon.ico to prevent 404 console errors
+    // 4. Serve favicon.svg when browsers request /favicon.ico to prevent 404 console errors
     if (url.pathname === '/favicon.ico') {
       const svgReq = new Request(new URL('/favicon.svg', url.origin).toString(), {
         method: 'GET',
@@ -91,12 +106,12 @@ export default {
       }
     }
 
-    // 4. Static assets (JS, CSS, images, fonts, etc.) pass straight through
+    // 5. Static assets (JS, CSS, images, fonts, etc.) pass straight through
     if (isStaticAssetRequest(url.pathname)) {
       return env.ASSETS.fetch(request);
     }
 
-    // 5. HTML page requests: read dist/index.html, inject per-route SEO metadata, and return accurate HTTP status (200 or 404)
+    // 6. HTML page requests: read dist/index.html, inject per-route SEO metadata, and return accurate HTTP status (200 or 404)
     const indexRequest = new Request(new URL('/index.html', url.origin).toString(), {
       method: 'GET',
     });

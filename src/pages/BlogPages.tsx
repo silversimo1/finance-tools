@@ -3,6 +3,7 @@ import { ArrowRight } from 'lucide-react';
 import { AdSlot } from '../components/AdSlot';
 import { AffiliateSection } from '../components/AffiliateSection';
 import { FaqAccordion } from '../components/FaqAccordion';
+import { LazyImage } from '../components/LazyImage';
 import { ARTICLE_MAP, BLOG_ARTICLES } from '../data/blogArticles';
 import { CALCULATOR_MAP } from '../data/calculatorsMeta';
 import { CATEGORY_MAP } from '../data/categories';
@@ -33,14 +34,13 @@ export function BlogIndexPage() {
             className="group rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 overflow-hidden hover:border-slate-400 dark:hover:border-slate-600 transition-colors flex flex-col"
           >
             <div className="aspect-[4/3] bg-slate-100 dark:bg-slate-950 overflow-hidden">
-              <img
+              <LazyImage
                 src={art.imageUrl}
                 alt={art.imageAlt}
-                width={800}
-                height={600}
-                loading="lazy"
-                decoding="async"
-                referrerPolicy="no-referrer"
+                width={1200}
+                height={896}
+                priority={false}
+                sizes="(max-width: 768px) 100vw, (max-width: 1024px) 50vw, 400px"
                 className="w-full h-full object-cover group-hover:scale-[1.02] transition-transform duration-300"
               />
             </div>
@@ -123,14 +123,13 @@ export function BlogArticlePage({ slug }: { slug: string }) {
           </header>
 
           <div className="aspect-[16/9] rounded-xl overflow-hidden border border-slate-200 dark:border-slate-800 bg-slate-100 dark:bg-slate-950">
-            <img
+            <LazyImage
               src={article.imageUrl}
               alt={article.imageAlt}
-              width={1280}
-              height={720}
-              fetchPriority="high"
-              decoding="async"
-              referrerPolicy="no-referrer"
+              width={1200}
+              height={896}
+              priority
+              sizes="(max-width: 1024px) 100vw, 820px"
               className="w-full h-full object-cover"
             />
           </div>

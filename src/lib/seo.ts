@@ -210,7 +210,10 @@ export function resolveRouteSeo(pathname: string, baseUrl = 'https://finance.too
     const slug = cleanPath.replace('/calculators/', '');
     const calc = Object.values(CALCULATOR_MAP).find((c) => c.slug === slug);
     if (calc) {
-      return resolveCalculatorSeo(calc.id, cleanBase);
+      return {
+        ...resolveCalculatorSeo(calc.id, cleanBase),
+        canonicalPath: CALCULATOR_PATH_BY_ID[calc.id],
+      };
     }
   }
 

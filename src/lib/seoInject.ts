@@ -75,6 +75,14 @@ export function injectSeoWithStatus(
     );
   }
 
+  const cleanRoute = reqPath === '/' ? '/' : reqPath.replace(/\/+$/, '');
+  if ((cleanRoute === '/' || (cleanRoute.startsWith('/blog/') && seo.status === 200)) && seo.imageUrl.endsWith('.jpg')) {
+    const webpHero = seo.imageUrl.slice(0, -4) + '.webp';
+    seoTags.push(
+      `<link data-ft-seo="true" rel="preload" as="image" type="image/webp" href="${escapeHtmlAttr(webpHero)}" fetchpriority="high" />`
+    );
+  }
+
   for (const schema of seo.schemas) {
     seoTags.push(
       `<script type="application/ld+json" data-ft-schema="true">${JSON.stringify(schema).replace(/</g, '\\u003c')}</script>`

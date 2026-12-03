@@ -1,18 +1,50 @@
-import React from 'react';
+import React, { Suspense, lazy } from 'react';
 import { HelmetProvider } from 'react-helmet-async';
 import { Layout } from './components/Layout';
 import { CATEGORY_MAP } from './data/categories';
 import { RouterProvider, useRouter } from './lib/router';
 import { CALCULATOR_ALIAS_PATHS } from './lib/sitemap';
-import { BlogArticlePage, BlogIndexPage } from './pages/BlogPages';
-import { CalculatorPage } from './pages/CalculatorPage';
-import { CategoryPage } from './pages/CategoryPage';
-import { HomePage } from './pages/HomePage';
-import { NotFoundPage } from './pages/NotFoundPage';
-import { PartnersPage } from './pages/PartnersPage';
-import { SeoLandingPageView } from './pages/SeoLandingPageView';
-import { ToolsDirectoryPage } from './pages/ToolsDirectoryPage';
 import type { CategorySlug } from './types/finance';
+
+const HomePage = lazy(() => import('./pages/HomePage').then((m) => ({ default: m.HomePage })));
+const CalculatorPage = lazy(() =>
+  import('./pages/CalculatorPage').then((m) => ({ default: m.CalculatorPage }))
+);
+const CategoryPage = lazy(() =>
+  import('./pages/CategoryPage').then((m) => ({ default: m.CategoryPage }))
+);
+const BlogIndexPage = lazy(() =>
+  import('./pages/BlogPages').then((m) => ({ default: m.BlogIndexPage }))
+);
+const BlogArticlePage = lazy(() =>
+  import('./pages/BlogPages').then((m) => ({ default: m.BlogArticlePage }))
+);
+const PartnersPage = lazy(() =>
+  import('./pages/PartnersPage').then((m) => ({ default: m.PartnersPage }))
+);
+const SeoLandingPageView = lazy(() =>
+  import('./pages/SeoLandingPageView').then((m) => ({ default: m.SeoLandingPageView }))
+);
+const ToolsDirectoryPage = lazy(() =>
+  import('./pages/ToolsDirectoryPage').then((m) => ({ default: m.ToolsDirectoryPage }))
+);
+const NotFoundPage = lazy(() =>
+  import('./pages/NotFoundPage').then((m) => ({ default: m.NotFoundPage }))
+);
+
+function RouteFallback() {
+  return (
+    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
+      <div className="h-8 w-64 rounded-lg bg-slate-200/80 dark:bg-slate-800/80 animate-pulse" />
+      <div className="mt-4 h-4 w-96 max-w-full rounded bg-slate-200/60 dark:bg-slate-800/60 animate-pulse" />
+      <div className="mt-8 grid grid-cols-1 md:grid-cols-3 gap-5">
+        <div className="h-44 rounded-xl bg-slate-200/60 dark:bg-slate-800/60 animate-pulse" />
+        <div className="h-44 rounded-xl bg-slate-200/60 dark:bg-slate-800/60 animate-pulse" />
+        <div className="h-44 rounded-xl bg-slate-200/60 dark:bg-slate-800/60 animate-pulse" />
+      </div>
+    </div>
+  );
+}
 
 function PageView() {
   const { pathname } = useRouter();
@@ -70,7 +102,9 @@ export default function App() {
     <HelmetProvider>
       <RouterProvider>
         <Layout>
-          <PageView />
+          <Suspense fallback={<RouteFallback />}>
+            <PageView />
+          </Suspense>
         </Layout>
       </RouterProvider>
     </HelmetProvider>

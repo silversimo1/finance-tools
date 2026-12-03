@@ -2,8 +2,9 @@ import express from 'express';
 import fs from 'fs';
 import path from 'path';
 import { fileURLToPath } from 'url';
+import { CALCULATOR_MAP } from './src/data/calculatorsMeta.ts';
 import { injectSeoWithStatus } from './src/lib/seoInject.ts';
-import { buildRobotsTxt, buildSitemapXml } from './src/lib/sitemap.ts';
+import { buildRobotsTxt, buildSitemapXml, CALCULATOR_PATH_BY_ID } from './src/lib/sitemap.ts';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -63,6 +64,28 @@ async function startServer() {
       return;
     }
     res.status(204).end();
+  });
+
+  // 301 redirect legacy /calculators/:slug and /roi-calculator URLs to standalone SEO routes
+  app.use((req, res, next) => {
+    const cleanPath = req.path === '/' ? '/' : req.path.replace(/\/+$/, '');
+    const queryIndex = req.originalUrl.indexOf('?');
+    const queryString = queryIndex >= 0 ? req.originalUrl.slice(queryIndex) : '';
+
+    if (cleanPath === '/roi-calculator') {
+      return res.redirect(301, `${CALCULATOR_PATH_BY_ID.roi}${queryString}`);
+    }
+
+    if (cleanPath.startsWith('/calculators/')) {
+      const slug = cleanPath.replace('/calculators/', '');
+      const calc = Object.values(CALCULATOR_MAP).find((c) => c.slug === slug);
+      if (calc) {
+        const canonicalPath = CALCULATOR_PATH_BY_ID[calc.id];
+        return res.redirect(301, `${canonicalPath}${queryString}`);
+      }
+    }
+
+    next();
   });
 
   if (!isProd) {
