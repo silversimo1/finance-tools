@@ -74,6 +74,22 @@ export default {
 
     // 3. 301 redirect legacy /calculators/:slug and /roi-calculator URLs to standalone SEO routes
     const cleanPath = url.pathname === '/' ? '/' : url.pathname.replace(/\/+$/, '');
+    const redirects: Record<string, string> = {
+      '/tools/compound-interest': '/compound-interest-calculator',
+      '/tools/retirement': '/retirement-calculator',
+      '/tools/fire': '/fire-calculator',
+      '/tools/mortgage': '/mortgage-calculator',
+      '/tools/loan': '/loan-calculator',
+      '/tools/roi': '/investment-growth-calculator',
+    };
+
+    if (redirects[cleanPath]) {
+      return Response.redirect(
+        `${url.origin}${redirects[cleanPath]}${url.search}`,
+        301
+      );
+    }
+
     if (cleanPath === '/roi-calculator') {
       return Response.redirect(`${url.origin}${CALCULATOR_PATH_BY_ID.roi}${url.search}`, 301);
     }
