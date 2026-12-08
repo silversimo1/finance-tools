@@ -16,7 +16,8 @@ export interface InjectedSeoResult {
 export function injectSeoWithStatus(
   html: string,
   reqPath: string,
-  baseUrl: string
+  baseUrl: string,
+  appHtml = ''
 ): InjectedSeoResult {
   const cleanBase = baseUrl.replace(/\/+$/, '');
   const seo = resolveRouteSeo(reqPath, cleanBase);
@@ -97,13 +98,20 @@ export function injectSeoWithStatus(
     out = out.replace(/<\/head>/i, `    ${headExtras}\n  </head>`);
   }
 
+  if (out.includes('<!--SSR_OUTLET-->')) {
+    out = out.replace('<!--SSR_OUTLET-->', appHtml);
+  } else if (appHtml) {
+    out = out.replace(/<div\s+id=(["'])root\1>\s*<\/div>/i, `<div id="root">${appHtml}</div>`);
+  }
+
   return { html: out, seo };
 }
 
 export function injectSeoIntoHtml(
   html: string,
   reqPath: string,
-  baseUrl: string
+  baseUrl: string,
+  appHtml = ''
 ): string {
-  return injectSeoWithStatus(html, reqPath, baseUrl).html;
+  return injectSeoWithStatus(html, reqPath, baseUrl, appHtml).html;
 }

@@ -1,13 +1,15 @@
 import express from 'express';
 import fs from 'fs';
 import path from 'path';
-import { fileURLToPath } from 'url';
+import { fileURLToPath, pathToFileURL } from 'url';
 import { CALCULATOR_MAP } from './src/data/calculatorsMeta.ts';
 import { injectSeoWithStatus } from './src/lib/seoInject.ts';
 import { buildRobotsTxt, buildSitemapXml, CALCULATOR_PATH_BY_ID } from './src/lib/sitemap.ts';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
+
+type RenderPageFn = (urlPath: string, baseUrl: string) => { appHtml: string };
 
 function getBaseUrl(req: express.Request): string {
   if (process.env.SITE_URL) {
@@ -100,26 +102,42 @@ async function startServer() {
     app.use('*', async (req, res, next) => {
       try {
         const url = req.originalUrl;
+        const baseUrl = getBaseUrl(req);
         const templatePath = path.resolve(__dirname, 'index.html');
         let template = fs.readFileSync(templatePath, 'utf-8');
         template = await vite.transformIndexHtml(url, template);
-        const reqPath = req.originalUrl.split('?')[0] || '/';
-        const { html: finalHtml, seo } = injectSeoWithStatus(template, reqPath, getBaseUrl(req));
+        const { renderPage } = (await vite.ssrLoadModule('/src/entry-server.tsx')) as {
+          renderPage: RenderPageFn;
+        };
+        const { appHtml } = renderPage(url, baseUrl);
+        const reqPath = url.split('?')[0] || '/';
+        const { html: finalHtml, seo } = injectSeoWithStatus(template, reqPath, baseUrl, appHtml);
         res.status(seo.status).set({ 'Content-Type': 'text/html; charset=utf-8' }).end(finalHtml);
       } catch (e) {
+        vite.ssrFixStacktrace(e as Error);
         next(e);
       }
     });
   } else {
     const distPath = path.resolve(__dirname, 'dist');
+    const templateHtml = fs.readFileSync(path.join(distPath, 'index.html'), 'utf-8');
+    const ssrEntryPath = path.resolve(__dirname, 'dist-ssr', 'entry-server.js');
+    const { renderPage } = fs.existsSync(ssrEntryPath)
+      ? ((await import(pathToFileURL(ssrEntryPath).href)) as { renderPage: RenderPageFn })
+      : ((await import('./src/entry-server.tsx')) as { renderPage: RenderPageFn });
+
     app.use(express.static(distPath, { index: false }));
 
-    app.use('*', (req, res) => {
-      const templatePath = path.join(distPath, 'index.html');
-      const template = fs.readFileSync(templatePath, 'utf-8');
-      const reqPath = req.originalUrl.split('?')[0] || '/';
-      const { html: finalHtml, seo } = injectSeoWithStatus(template, reqPath, getBaseUrl(req));
-      res.status(seo.status).set({ 'Content-Type': 'text/html; charset=utf-8' }).end(finalHtml);
+    app.use('*', (req, res, next) => {
+      try {
+        const reqPath = req.originalUrl.split('?')[0] || '/';
+        const baseUrl = getBaseUrl(req);
+        const { appHtml } = renderPage(req.originalUrl, baseUrl);
+        const { html: finalHtml, seo } = injectSeoWithStatus(templateHtml, reqPath, baseUrl, appHtml);
+        res.status(seo.status).set({ 'Content-Type': 'text/html; charset=utf-8' }).end(finalHtml);
+      } catch (e) {
+        next(e);
+      }
     });
   }
 

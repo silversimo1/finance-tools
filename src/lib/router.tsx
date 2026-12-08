@@ -3,20 +3,45 @@ import React, { createContext, useCallback, useContext, useEffect, useState } fr
 interface RouterContextValue {
   pathname: string;
   search: string;
+  origin: string;
   navigate: (to: string) => void;
 }
+
+const DEFAULT_ORIGIN = 'https://finance-tools.sinisa-mitrovic7.workers.dev';
 
 const RouterContext = createContext<RouterContextValue>({
   pathname: '/',
   search: '',
+  origin: DEFAULT_ORIGIN,
   navigate: () => {},
 });
 
-export function RouterProvider({ children }: { children: React.ReactNode }) {
+interface RouterProviderProps {
+  children: React.ReactNode;
+  initialPathname?: string;
+  initialSearch?: string;
+  origin?: string;
+}
+
+export function RouterProvider({
+  children,
+  initialPathname = '/',
+  initialSearch = '',
+  origin,
+}: RouterProviderProps) {
   const [locationState, setLocationState] = useState(() => ({
-    pathname: typeof window !== 'undefined' ? window.location.pathname || '/' : '/',
-    search: typeof window !== 'undefined' ? window.location.search || '' : '',
+    pathname:
+      typeof window !== 'undefined'
+        ? window.location.pathname || '/'
+        : initialPathname || '/',
+    search:
+      typeof window !== 'undefined'
+        ? window.location.search || ''
+        : initialSearch || '',
   }));
+
+  const resolvedOrigin =
+    origin ?? (typeof window !== 'undefined' ? window.location.origin : DEFAULT_ORIGIN);
 
   useEffect(() => {
     const onPopState = () => {
@@ -51,7 +76,7 @@ export function RouterProvider({ children }: { children: React.ReactNode }) {
   }, []);
 
   return (
-    <RouterContext.Provider value={{ ...locationState, navigate }}>
+    <RouterContext.Provider value={{ ...locationState, origin: resolvedOrigin, navigate }}>
       {children}
     </RouterContext.Provider>
   );

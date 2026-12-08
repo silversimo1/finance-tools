@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { Check, ChevronDown, ChevronUp, Download, Printer, RotateCcw, Share2 } from 'lucide-react';
 import { CALCULATOR_MAP } from '../data/calculatorsMeta';
 import {
@@ -17,6 +17,7 @@ import {
   type RetirementInputs,
   type RoiInputs,
 } from '../lib/calculators';
+import { useRouter } from '../lib/router';
 import type { CalculatorId } from '../types/finance';
 import { ProjectionChart, type ChartSeries } from './ProjectionChart';
 
@@ -93,6 +94,7 @@ function SliderField({
 }
 
 export function CalculatorWorkspace({ calculatorId, initialPreset }: CalculatorWorkspaceProps) {
+  const { search } = useRouter();
   const meta = CALCULATOR_MAP[calculatorId];
   const baseDefaults = useMemo(
     () => ({ ...meta.defaultInputs, ...(initialPreset ?? {}) }),
@@ -100,8 +102,8 @@ export function CalculatorWorkspace({ calculatorId, initialPreset }: CalculatorW
   );
 
   const [inputs, setInputs] = useState<Record<string, number | string>>(() => {
-    if (typeof window !== 'undefined' && window.location.search) {
-      const params = new URLSearchParams(window.location.search);
+    if (search) {
+      const params = new URLSearchParams(search);
       const hydrated: Record<string, number | string> = { ...baseDefaults };
       let foundAny = false;
       for (const key of Object.keys(baseDefaults)) {
@@ -116,8 +118,13 @@ export function CalculatorWorkspace({ calculatorId, initialPreset }: CalculatorW
     return baseDefaults;
   });
 
-  // Reset inputs when switching calculator or SEO preset route
+  // Reset inputs only when switching calculator or SEO preset route after initial mount
+  const hasMountedRef = useRef(false);
   useEffect(() => {
+    if (!hasMountedRef.current) {
+      hasMountedRef.current = true;
+      return;
+    }
     setInputs(baseDefaults);
   }, [baseDefaults]);
 

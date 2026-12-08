@@ -1,10 +1,8 @@
 import React, { Suspense, lazy } from 'react';
 import { HelmetProvider } from 'react-helmet-async';
 import { Layout } from './components/Layout';
-import { CATEGORY_MAP } from './data/categories';
+import { getSyncPage, resolveRouteMatch } from './lib/routeRegistry';
 import { RouterProvider, useRouter } from './lib/router';
-import { CALCULATOR_ALIAS_PATHS } from './lib/sitemap';
-import type { CategorySlug } from './types/finance';
 
 const HomePage = lazy(() => import('./pages/HomePage').then((m) => ({ default: m.HomePage })));
 const CalculatorPage = lazy(() =>
@@ -48,63 +46,70 @@ function RouteFallback() {
 
 function PageView() {
   const { pathname } = useRouter();
-  const clean = pathname === '/' ? '/' : pathname.replace(/\/+$/, '');
+  const match = resolveRouteMatch(pathname);
+  const SyncPage = getSyncPage(match.key);
 
-  if (clean === '/') {
-    return <HomePage />;
+  if (SyncPage) {
+    return match.param !== undefined ? <SyncPage slug={match.param} /> : <SyncPage />;
   }
 
-  if (CALCULATOR_ALIAS_PATHS[clean]) {
-    return <CalculatorPage slug={CALCULATOR_ALIAS_PATHS[clean]} />;
+  let lazyNode: React.ReactNode;
+  switch (match.key) {
+    case 'home':
+      lazyNode = <HomePage />;
+      break;
+    case 'calculator':
+      lazyNode = <CalculatorPage slug={match.param ?? ''} />;
+      break;
+    case 'category':
+      lazyNode = <CategoryPage slug={match.param as never} />;
+      break;
+    case 'toolsDirectory':
+      lazyNode = <ToolsDirectoryPage />;
+      break;
+    case 'seoLanding':
+      lazyNode = <SeoLandingPageView slug={match.param ?? ''} />;
+      break;
+    case 'blogIndex':
+      lazyNode = <BlogIndexPage />;
+      break;
+    case 'blogArticle':
+      lazyNode = <BlogArticlePage slug={match.param ?? ''} />;
+      break;
+    case 'partners':
+      lazyNode = <PartnersPage />;
+      break;
+    case 'notFound':
+    default:
+      lazyNode = <NotFoundPage />;
+      break;
   }
 
-  if (clean === '/roi-calculator') {
-    return <CalculatorPage slug="roi" />;
-  }
-
-  const possibleCat = clean.slice(1) as CategorySlug;
-  if (CATEGORY_MAP[possibleCat]) {
-    return <CategoryPage slug={possibleCat} />;
-  }
-
-  if (clean.startsWith('/calculators/')) {
-    const slug = clean.replace('/calculators/', '');
-    return <CalculatorPage slug={slug} />;
-  }
-
-  if (clean === '/tools') {
-    return <ToolsDirectoryPage />;
-  }
-
-  if (clean.startsWith('/tools/')) {
-    const slug = clean.replace('/tools/', '');
-    return <SeoLandingPageView slug={slug} />;
-  }
-
-  if (clean === '/blog') {
-    return <BlogIndexPage />;
-  }
-
-  if (clean.startsWith('/blog/')) {
-    const slug = clean.replace('/blog/', '');
-    return <BlogArticlePage slug={slug} />;
-  }
-
-  if (clean === '/partners') {
-    return <PartnersPage />;
-  }
-
-  return <NotFoundPage />;
+  return <Suspense fallback={<RouteFallback />}>{lazyNode}</Suspense>;
 }
 
-export default function App() {
+export interface AppProps {
+  initialPathname?: string;
+  initialSearch?: string;
+  origin?: string;
+  helmetContext?: Record<string, unknown>;
+}
+
+export default function App({
+  initialPathname,
+  initialSearch,
+  origin,
+  helmetContext,
+}: AppProps) {
   return (
-    <HelmetProvider>
-      <RouterProvider>
+    <HelmetProvider context={helmetContext}>
+      <RouterProvider
+        initialPathname={initialPathname}
+        initialSearch={initialSearch}
+        origin={origin}
+      >
         <Layout>
-          <Suspense fallback={<RouteFallback />}>
-            <PageView />
-          </Suspense>
+          <PageView />
         </Layout>
       </RouterProvider>
     </HelmetProvider>

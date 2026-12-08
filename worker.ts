@@ -1,4 +1,5 @@
 import { CALCULATOR_MAP } from './src/data/calculatorsMeta';
+import { renderPage } from './src/entry-server';
 import { injectSeoWithStatus } from './src/lib/seoInject';
 import { buildRobotsTxt, buildSitemapXml, CALCULATOR_PATH_BY_ID } from './src/lib/sitemap';
 
@@ -111,7 +112,7 @@ export default {
       return env.ASSETS.fetch(request);
     }
 
-    // 6. HTML page requests: read dist/index.html, inject per-route SEO metadata, and return accurate HTTP status (200 or 404)
+    // 6. HTML page requests: read dist/index.html, render React SSR HTML, inject per-route SEO metadata, and return accurate HTTP status (200 or 404)
     const indexRequest = new Request(new URL('/index.html', url.origin).toString(), {
       method: 'GET',
     });
@@ -121,7 +122,13 @@ export default {
     }
 
     const templateHtml = await indexResponse.text();
-    const { html: modifiedHtml, seo } = injectSeoWithStatus(templateHtml, url.pathname, baseUrl);
+    const { appHtml } = renderPage(`${url.pathname}${url.search}`, baseUrl);
+    const { html: modifiedHtml, seo } = injectSeoWithStatus(
+      templateHtml,
+      url.pathname,
+      baseUrl,
+      appHtml
+    );
 
     return new Response(modifiedHtml, {
       status: seo.status,

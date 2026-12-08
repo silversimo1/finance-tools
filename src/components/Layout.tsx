@@ -13,17 +13,25 @@ interface LayoutProps {
 }
 
 export function Layout({ children }: LayoutProps) {
-  const { pathname } = useRouter();
-  const [darkMode, setDarkMode] = useState<boolean>(() => {
-    if (typeof window === 'undefined') return false;
-    const saved = localStorage.getItem('ft-theme');
-    if (saved) return saved === 'dark';
-    return window.matchMedia?.('(prefers-color-scheme: dark)').matches ?? false;
-  });
+  const { pathname, origin } = useRouter();
+  const [darkMode, setDarkMode] = useState<boolean>(false);
+  const [hydrated, setHydrated] = useState<boolean>(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+
+  // Hydrate theme preference on client without SSR mismatch
+  useEffect(() => {
+    const saved = localStorage.getItem('ft-theme');
+    if (saved === 'dark') {
+      setDarkMode(true);
+    } else if (!saved && window.matchMedia?.('(prefers-color-scheme: dark)').matches) {
+      setDarkMode(true);
+    }
+    setHydrated(true);
+  }, []);
 
   // Sync .dark class on <html>
   useEffect(() => {
+    if (!hydrated) return;
     const root = document.documentElement;
     if (darkMode) {
       root.classList.add('dark');
@@ -32,23 +40,23 @@ export function Layout({ children }: LayoutProps) {
       root.classList.remove('dark');
       localStorage.setItem('ft-theme', 'light');
     }
-  }, [darkMode]);
+  }, [darkMode, hydrated]);
 
   // Close mobile drawer on route change
   useEffect(() => {
     setMobileMenuOpen(false);
   }, [pathname]);
 
-  const origin = typeof window !== 'undefined' ? window.location.origin : 'https://finance.tools';
   const seo = useMemo(() => resolveRouteSeo(pathname, origin), [pathname, origin]);
   const canonicalUrl = `${origin}${seo.canonicalPath}`;
 
   // Clean up SSR-injected meta and JSON-LD tags once Helmet mounts on the client
   useEffect(() => {
+    if (!hydrated) return;
     document.head
       .querySelectorAll('[data-ft-seo="true"], [data-ft-schema="true"], link[rel="canonical"]:not([data-rh="true"])')
       .forEach((node) => node.remove());
-  }, []);
+  }, [hydrated]);
 
   const navItems = [
     { label: 'Calculators', href: '/compound-interest-calculator' },
@@ -60,30 +68,32 @@ export function Layout({ children }: LayoutProps) {
 
   return (
     <div className="min-h-screen flex flex-col bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-slate-100">
-      <Helmet>
-        <title>{seo.title}</title>
-        <meta name="description" content={seo.description} />
-        <meta name="robots" content={seo.robots} />
-        <link rel="canonical" href={canonicalUrl} />
-        <meta property="og:title" content={seo.title} />
-        <meta property="og:description" content={seo.description} />
-        <meta property="og:type" content={seo.ogType} />
-        <meta property="og:site_name" content="Finance.Tools" />
-        <meta property="og:url" content={canonicalUrl} />
-        <meta property="og:image" content={seo.imageUrl} />
-        <meta property="og:image:alt" content={seo.imageAlt} />
-        {seo.authorName && <meta property="article:author" content={seo.authorName} />}
-        {seo.section && <meta property="article:section" content={seo.section} />}
-        <meta name="twitter:card" content="summary_large_image" />
-        <meta name="twitter:title" content={seo.title} />
-        <meta name="twitter:description" content={seo.description} />
-        <meta name="twitter:image" content={seo.imageUrl} />
-        {seo.schemas.map((schema, idx) => (
-          <script key={idx} type="application/ld+json">
-            {JSON.stringify(schema)}
-          </script>
-        ))}
-      </Helmet>
+      {hydrated && (
+        <Helmet>
+          <title>{seo.title}</title>
+          <meta name="description" content={seo.description} />
+          <meta name="robots" content={seo.robots} />
+          <link rel="canonical" href={canonicalUrl} />
+          <meta property="og:title" content={seo.title} />
+          <meta property="og:description" content={seo.description} />
+          <meta property="og:type" content={seo.ogType} />
+          <meta property="og:site_name" content="Finance.Tools" />
+          <meta property="og:url" content={canonicalUrl} />
+          <meta property="og:image" content={seo.imageUrl} />
+          <meta property="og:image:alt" content={seo.imageAlt} />
+          {seo.authorName && <meta property="article:author" content={seo.authorName} />}
+          {seo.section && <meta property="article:section" content={seo.section} />}
+          <meta name="twitter:card" content="summary_large_image" />
+          <meta name="twitter:title" content={seo.title} />
+          <meta name="twitter:description" content={seo.description} />
+          <meta name="twitter:image" content={seo.imageUrl} />
+          {seo.schemas.map((schema, idx) => (
+            <script key={idx} type="application/ld+json">
+              {JSON.stringify(schema)}
+            </script>
+          ))}
+        </Helmet>
+      )}
       {/* Top Bar: strict 3-zone contract */}
       <header className="sticky top-0 z-40 border-b border-slate-200 dark:border-slate-800 bg-white/95 dark:bg-slate-950/95 backdrop-blur-sm">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-8">
@@ -289,7 +299,7 @@ export function Layout({ children }: LayoutProps) {
           </div>
 
           <div className="mt-10 pt-6 border-t border-slate-200 dark:border-slate-800 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 text-xs text-slate-500 dark:text-slate-400">
-            <p>© {new Date().getFullYear()} Finance.Tools. Educational projections only—not personalized tax or investment advice.</p>
+            <p>© {new Date().getUTCFullYear()} Finance.Tools. Educational projections only—not personalized tax or investment advice.</p>
             <p>Supports Print Reports · Shareable Calculation URLs · Light & Dark Themes</p>
           </div>
         </div>

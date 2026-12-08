@@ -1,6 +1,7 @@
-import {createRoot} from 'react-dom/client';
+import { createRoot, hydrateRoot } from 'react-dom/client';
 import App from './App.tsx';
 import './index.css';
+import { preloadRouteModule } from './lib/routeRegistry';
 
 // Prevent third-party browser extensions (e.g. MetaMask inpage.js) from
 // surfacing unrelated unhandled errors inside the Finance.Tools preview.
@@ -27,7 +28,7 @@ if (typeof window !== 'undefined') {
   window.addEventListener(
     'unhandledrejection',
     (event) => {
-      const reason = event.reason as {message?: string; stack?: string} | string | undefined;
+      const reason = event.reason as { message?: string; stack?: string } | string | undefined;
       const msg = typeof reason === 'string' ? reason : reason?.message;
       const stack = typeof reason === 'string' ? undefined : reason?.stack;
       if (isExtensionOrigin(msg) || isExtensionOrigin(stack)) {
@@ -39,4 +40,14 @@ if (typeof window !== 'undefined') {
   );
 }
 
-createRoot(document.getElementById('root')!).render(<App />);
+async function bootstrap() {
+  await preloadRouteModule(window.location.pathname || '/');
+  const rootEl = document.getElementById('root')!;
+  if (rootEl.firstElementChild) {
+    hydrateRoot(rootEl, <App />);
+  } else {
+    createRoot(rootEl).render(<App />);
+  }
+}
+
+void bootstrap();
