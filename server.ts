@@ -68,11 +68,24 @@ async function startServer() {
     res.status(204).end();
   });
 
-  // 301 redirect legacy /calculators/:slug and /roi-calculator URLs to standalone SEO routes
+  // 301 redirect legacy /calculators/:slug, /tools/:calculator, and /roi-calculator URLs to standalone SEO routes
+  const redirects: Record<string, string> = {
+    '/tools/compound-interest': '/compound-interest-calculator',
+    '/tools/retirement': '/retirement-calculator',
+    '/tools/fire': '/fire-calculator',
+    '/tools/mortgage': '/mortgage-calculator',
+    '/tools/loan': '/loan-calculator',
+    '/tools/roi': '/investment-growth-calculator',
+  };
+
   app.use((req, res, next) => {
     const cleanPath = req.path === '/' ? '/' : req.path.replace(/\/+$/, '');
     const queryIndex = req.originalUrl.indexOf('?');
     const queryString = queryIndex >= 0 ? req.originalUrl.slice(queryIndex) : '';
+
+    if (redirects[cleanPath]) {
+      return res.redirect(301, `${redirects[cleanPath]}${queryString}`);
+    }
 
     if (cleanPath === '/roi-calculator') {
       return res.redirect(301, `${CALCULATOR_PATH_BY_ID.roi}${queryString}`);
